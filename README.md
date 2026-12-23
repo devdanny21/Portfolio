@@ -2,7 +2,7 @@
 
 # Danny · Portfolio
 
-**A fast, single-file portfolio on pure black: an intro whose letters assemble in 3D, light running through 3D glass fibre, a scroll-driven flight from a FRITZ!Box into the data center, and 3D models you can rotate.**
+**A fast, single-file portfolio on pure black: an intro whose letters assemble in 3D, light running through 3D glass fibre, a scroll-driven flight from a FRITZ!Box into the data center and along its cables, and 3D models you can rotate and open.**
 
 <p>
   <img src="https://skillicons.dev/icons?i=html,css,js" alt="HTML5, CSS3, JavaScript" height="40" />
@@ -31,9 +31,9 @@ The whole site is one `index.html` file. There is no framework, no bundler and n
 - Intro: the letters of "Hi, I'm Danny." fly in from different depths and angles and assemble into the name. Scrolling scatters them towards you, and letters near the cursor widen and lift
 - The intro sentence lights up word by word as you scroll; section titles widen from condensed to expanded
 - Hero: a bundle of 72 glass fibres with light pulses fans out behind the name and opens further as you scroll
-- FRITZ!Box monitoring: a scroll-driven 3D flight in five steps. A fibre leads from the router to the racks in AS9136, a server slides out and unfolds into the VM with its services, two layers of pangolin scales close around it, and a Grafana dashboard rises at the end. The charts are examples, not live data
+- FRITZ!Box monitoring: a scroll-driven 3D flight in six steps. A fibre leads from the router to a row of five racks in AS9136. Seen from behind, the row shows how the cables run: fibre and copper from above on trays, network cables down the side of each rack, power from below through the raised floor. Then a server slides out and unfolds into the VM with its services, two layers of pangolin scales close around it, and a Grafana dashboard rises at the end. The racks are a simplified model, not Wobcom's actual layout, and the charts are examples, not live data
 - 3D models on `<canvas>` (no library). Drag or use the arrow keys to rotate them; they pause when off screen
-  - A server rack that assembles as it scrolls in: servers slide in one by one and boot, drive and port LEDs flicker, and packets travel along the cables to the switch. Click a server (or press Enter) to pull it out and see its fans, CPUs, RAM and power supply; Escape pushes everything back
+  - A server rack that assembles as it scrolls in: fibre panel, switch, patch panel, firewall, servers, console, storage and UPS slide in one by one, LEDs flicker, and packets travel along the cables. Each part has its name beside it. Click a part (or press Enter for the next one) to pull it out, see its inside and read what it does; Escape pushes it back
   - The shrinking tile platform from Don't Get Pushed Off, with players falling as the rings drop
   - The cyber-attack mind map from the open day at BBS II Wolfsburg: pulses run along the branches, a DDoS flood converges, ransomware locks nodes one by one and a phishing hook bobs. Click a branch (or press Enter) to show its five sub-topics
 - Skills as animated line icons that play when the grid flips in and again on hover: the Docker whale stacks its containers, the Pull Shark fin circles, Tux waddles, the Claude spark redraws and the Claude Code creature walks
@@ -92,9 +92,10 @@ Everything lives in `index.html`.
 | --- | --- |
 | Colours, easing and fonts | the `:root` block at the top of the `<style>`; the fibre colours are in `FIBER` in the script and in the `--c` values of the `.key` lists |
 | Greeting and intro sentence | the two `.ln` lines in `h1.name` (split into letters by `splitName`) and `.say` (the sentence that lights up) |
-| FRITZ!Box monitoring | `article.lab` in `#projekte`: the texts are the `li` elements in `.lab-steps`, with one camera per step in `CAMS`; the services in the VM are in `STACK` |
+| FRITZ!Box monitoring | `article.lab` in `#projekte`: the texts are the `li` elements in `.lab-steps`, with one camera per step in `CAMS` (the last value is the zoom in portrait format); the services in the VM are in `STACK`, trays, raised floor and power runs in `ROOM`, and the server that holds the VM is `HOST` |
+| Rack contents | `MIXED` (the rotating rack, also the middle one in the data center) and `ROW` (the whole row): parts from top to bottom with their height in units, 20 in total, for example `big2` for a server with two units. Every rack needs a `fiber`, a `switch` and a `patch`. Names and explanations are in `GEAR`, the drawings in `ART` |
 | Featured projects | the two `article.feature` blocks (platform and mind map) and the `article.row.item` after them in `#projekte` |
-| 3D models | `heroModel`, `labModel`, `drawRack`, `drawPlatform` and `drawMind` in the script; `orbit()` handles drag, inertia, keys, hover and click |
+| 3D models | `heroModel`, `labModel`, `rackModel`, `drawPlatform` and `drawMind` in the script; `cabinet()` draws one rack, `painter()` paints solid parts from back to front, `orbit()` handles drag, inertia, keys, hover and click |
 | GitHub repositories | the `a.repo` elements with their hand-written descriptions; set `data-kind="own"` or `data-kind="fork"` |
 | Career timeline | the `article.tl-item` elements in `#werdegang` |
 | Skills | the `li.sk` tiles in the four `.sk-grid` lists; each has an inline SVG icon (class `i-…`) whose parts are animated by the `.go .i-…` rules |

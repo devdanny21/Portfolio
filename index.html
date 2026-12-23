@@ -109,7 +109,8 @@
   .model { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
   .model.pick { cursor: pointer; }
   .model.grab { cursor: grabbing; }
-  .model-box figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+  .model-box figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; text-wrap: balance; }
+  #rackInfo { min-height: 3.2em; }
 
   .sec { padding-block: 12vh; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
   .sec > h2 {
@@ -146,9 +147,9 @@
   .lab-stage, .lab-steps { grid-area: 1 / 1; }
   .lab-stage { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; margin: 0; }
   .lab-stage .model { height: 100%; aspect-ratio: auto; border-radius: 0; }
-  .lab-stage figcaption { position: absolute; right: max(20px, 50cqw - 580px); bottom: 28px; font-size: 14px; color: var(--muted); }
+  .lab-stage figcaption { position: absolute; right: max(20px, 50cqw - 580px); bottom: 28px; margin-right: -10px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 0, 0, .8); font-size: 14px; color: var(--muted); }
   .lab-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .82) 24%, transparent 39%); pointer-events: none; }
-  .lab-steps { position: relative; z-index: 1; width: min(1160px, 100% - 40px); margin: 0 auto; padding: 0; list-style: none; pointer-events: none; }
+  .lab-steps { display: grid; grid-auto-rows: 1fr; position: relative; z-index: 1; width: min(1160px, 100% - 40px); margin: 0 auto; padding: 0; list-style: none; pointer-events: none; }
   .lab-steps > li { display: grid; align-content: center; min-height: 115vh; min-height: 115svh; max-width: 370px; }
   .js-anim .lab-steps > li { opacity: .2; transition: opacity .5s; }
   .js-anim .lab-steps > li.on { opacity: 1; }
@@ -425,8 +426,8 @@
         <div><dt>GitHub</dt><dd><a href="https://github.com/devdanny21" target="_blank" rel="noopener"><span data-count="14" id="repoCount">14</span> Repositories</a></dd></div>
       </dl>
       <figure class="model-box rv-zoom">
-        <canvas class="model" id="rack" tabindex="0" role="img" aria-label="3D-Modell eines Server-Racks. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste zieht den nächsten Server heraus."></canvas>
-        <figcaption data-en="Drag to rotate, click a server to pull it out">Ziehen zum Drehen, Klick auf einen Server zieht ihn heraus</figcaption>
+        <canvas class="model" id="rack" tabindex="0" role="img" aria-label="3D-Modell eines Server-Racks mit Glasfaser-Panel, Switch, Patchpanel, Firewall, Servern, Konsole, Storage und USV. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste zieht das nächste Gerät heraus."></canvas>
+        <figcaption id="rackInfo" aria-live="polite" data-en="Drag to rotate, click a component to pull it out">Ziehen zum Drehen, Klick auf ein Gerät zieht es heraus</figcaption>
       </figure>
     </div>
 
@@ -458,6 +459,16 @@
             <li>
               <h4 data-en="Into the Wobcom data center">Ins Rechenzentrum von Wobcom</h4>
               <p data-en="AS9136 is the number that identifies Wobcom's network on the internet. My virtual machine runs in the data center there.">AS9136 ist die Nummer, unter der das Netz von Wobcom im Internet bekannt ist. Dort im Rechenzentrum läuft meine virtuelle Maschine.</p>
+            </li>
+            <li>
+              <h4 data-en="How the cables run">So laufen die Kabel</h4>
+              <p data-en="A look at the back: data arrives from above on the cable tray, power from below through the raised floor.">Ein Blick auf die Rückseite: Daten kommen von oben über die Kabeltrasse, Strom von unten durch den Doppelboden.</p>
+              <dl class="key">
+                <div style="--c:linear-gradient(90deg,#FF4D4D,#FFD23F,#3DDC84,#4D8DFF,#A06BFF)"><dt data-en="Fiber">Glasfaser</dt><dd data-en="brings the data into the rack">bringt die Daten ins Rack</dd></div>
+                <div style="--c:#4D8DFF"><dt data-en="Network cables">Netzwerkkabel</dt><dd data-en="run down the side from the switch to every server">führen seitlich vom Switch zu jedem Server</dd></div>
+                <div style="--c:#FF4D4D"><dt data-en="Power">Strom</dt><dd data-en="reaches every device over two separate strips">kommt über zwei getrennte Leisten in jedes Gerät</dd></div>
+              </dl>
+              <p class="note" data-en="Simplified model, not Wobcom's actual layout.">Vereinfachtes Modell, nicht der echte Aufbau bei Wobcom.</p>
             </li>
             <li>
               <h4 data-en="One VM for everything">Eine VM für alles</h4>
@@ -929,7 +940,7 @@
           el.style.setProperty("--r", (clamp(((b.top + b.height / 2) / vh - 0.7) / 0.3, 0, 1) * 62).toFixed(1));
         });
         r = rackCv.getBoundingClientRect();
-        rackAsm = clamp((vh - r.top) / (vh * 0.5 + r.height * 0.5), 0, 1);
+        rackAsm = clamp((vh - r.top) / (vh * 0.4 + r.height * 0.5), 0, 1);
       }
       var line = vh * 0.6;
       tlItems.forEach(function (li) {
@@ -1043,11 +1054,16 @@
     function orbit(cv, m) {
       var ctx = cv.getContext("2d");
       var W = 0, H = 0, yaw = m.yaw, pitch = m.pitch, tilt = 0, vy = 0, vp = 0, spin = reduce || m.still ? 0 : 0.0032;
-      var drag = null, vis = false, raf = 0;
+      var drag = null, vis = false, raf = 0, last = 0, ya, pa, cy, sy, cp, sp;
       var cam = m.cam = m.cam || { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, cx: 0.5, cy: 0.5, keep: 1 };
-      function P(x, y, z) {
+      function aim() {
         var a = yaw + cam.yaw, b = pitch + tilt + cam.pitch;
-        var cy = Math.cos(a), sy = Math.sin(a), cp = Math.cos(b), sp = Math.sin(b);
+        if (a === ya && b === pa) return;
+        ya = a; pa = b;
+        cy = Math.cos(a); sy = Math.sin(a); cp = Math.cos(b); sp = Math.sin(b);
+      }
+      function P(x, y, z) {
+        aim();
         x -= cam.x; y -= cam.y; z -= cam.z;
         var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
         var y1 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
@@ -1057,7 +1073,10 @@
       var g = {
         c: ctx,
         P: P,
+        dt: 1,
         size: function () { return [W, H]; },
+        scale: function () { return Math.min(W, H) * m.zoom; },
+        eye: function () { aim(); return [cam.x + 4 * cp * sy, cam.y + 4 * sp, cam.z - 4 * cp * cy]; },
         light: function (p, r, rgb, al) {
           if (p[2] < -3.2 || al <= 0) return;
           r *= p[3];
@@ -1080,8 +1099,19 @@
       };
       function frame(now) {
         raf = 0;
-        if (!drag) { yaw += vy + spin; vy *= 0.95; pitch += vp; vp *= 0.9; }
-        yaw *= cam.keep; pitch *= cam.keep;
+        // speeds count in steps of 1/60 s, so the tempo is the same on every display
+        var dt = g.dt = reduce ? 1 : clamp((now - last) * 0.06, 0, 3), turn;
+        last = now;
+        if (!drag) {
+          yaw += (vy + (m.hold && m.hold() ? 0 : spin)) * dt; vy *= Math.pow(0.95, dt);
+          pitch += vp * dt; vp *= Math.pow(0.9, dt);
+        }
+        if (m.look) {
+          turn = m.look[0] - yaw;
+          yaw += (turn - Math.round(turn / 6.2832) * 6.2832) * (reduce ? 1 : 1 - Math.pow(0.9, dt));
+          pitch += (m.look[1] - pitch) * (reduce ? 1 : 1 - Math.pow(0.9, dt));
+        }
+        yaw *= Math.pow(cam.keep, dt); pitch *= Math.pow(cam.keep, dt);
         pitch = clamp(pitch, m.min, m.max);
         if (!reduce && !m.still) {
           var r = cv.getBoundingClientRect();
@@ -1117,6 +1147,7 @@
         var dx = (e.clientX - drag.x) * 0.01, dy = (e.clientY - drag.y) * 0.01;
         drag.x = e.clientX; drag.y = e.clientY; drag.d += Math.abs(dx) + Math.abs(dy);
         yaw += dx; pitch += dy; vy = dx; vp = dy;
+        m.look = null;
         kick();
       });
       function end(e) {
@@ -1139,7 +1170,7 @@
       });
       cv.addEventListener("keydown", function (e) {
         var k = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
-        if (k) { yaw += k[0]; pitch += k[1]; }
+        if (k) { yaw += k[0]; pitch += k[1]; m.look = null; }
         else if (!(m.key && m.key(e))) return;
         e.preventDefault();
         kick();
@@ -1178,101 +1209,519 @@
       return true;
     }
 
-    var RX = 0.42, RY = 0.95, RZ = 0.48, ZF = -RZ + 0.03, ZB = RZ - 0.06;
-    var corners = [], units = [], rackNext = 0;
-    for (var c = 0; c < 8; c++) corners.push([c & 1 ? RX : -RX, c & 2 ? RY : -RY, c & 4 ? RZ : -RZ]);
-    for (var u = 0; u < 10; u++) units.push({ y: -0.86 + u * 0.175, sw: u === 9, out: 0, o: 0, e: 0, dz: 0, boot: -1, lit: false, hl: false, q: null, sp: 1 + Math.random() * 2.5, ph: Math.random() * 6.28 });
-    var frameEdges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    // solid drawing: parts are collected first and painted back to front
+    var FACES = [[0, 1, 3, 2], [5, 4, 6, 7], [1, 5, 7, 3], [4, 0, 2, 6], [2, 3, 7, 6], [4, 5, 1, 0]]; // front, back, right, left, top, bottom
+    function painter(g) {
+      var c = g.c, L = [], pen = { shift: 0 }; // shift moves everything drawn after it further back
+      function project(pts, o) {
+        var q = [], z = 0;
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i], r = o ? g.P(p[0] + o[0], p[1] + o[1], p[2] + o[2]) : g.P(p[0], p[1], p[2]);
+          if (r[2] < -3.2) return null;
+          z += r[2];
+          q.push(r);
+        }
+        q.z = z / q.length;
+        return q;
+      }
+      // bias pulls a part towards the viewer; a part that sits on a surface is painted right after it
+      function add(o, z, bias, on) {
+        if (on) (on.kids = on.kids || []).push(o);
+        else { o.z = z - (bias || 0) + pen.shift; L.push(o); }
+        return o;
+      }
+      function front(q) { return (q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]) < 0; }
+      pen.face = function (pts, rgb, al, fill, bias, lw) {
+        var q = al < 0.02 ? null : project(pts);
+        return q ? add({ sub: [q], rgb: rgb, al: al, fill: fill, lw: lw || 1 }, q.z, bias) : {};
+      };
+      pen.lines = function (list, o, rgb, al, lw, bias, on) {
+        var sub = [], z = 0;
+        if (al < 0.02 || !list.length) return;
+        for (var i = 0; i < list.length; i++) {
+          var q = project(list[i], o);
+          if (!q) continue;
+          z += q.z;
+          sub.push(q);
+        }
+        if (sub.length) add({ sub: sub, rgb: rgb, al: al, lw: lw || 1, open: true }, z / sub.length, bias, on);
+      };
+      pen.dots = function (list, o, r, rgb, al, on) {
+        var q = al < 0.02 || !list.length ? null : project(list, o);
+        if (q) add({ dots: q, r: r * g.scale(), rgb: rgb, al: al }, q.z, 0, on);
+      };
+      pen.lamp = function (p, r, rgb, al, bias, on) {
+        var q = g.P(p[0], p[1], p[2]);
+        if (al > 0.02) add({ lamp: q, r: r, rgb: rgb, al: al }, q[2], bias, on);
+      };
+      // returns the visible sides, indexed like FACES
+      pen.solid = function (v, rgb, al, fill, bias) {
+        var out = [], q = al < 0.02 ? null : project(v);
+        if (q) FACES.forEach(function (ix, k) {
+          var f = ix.map(function (n) { return q[n]; });
+          if (front(f)) out[k] = add({ sub: [f], rgb: rgb, al: al, fill: fill, lw: 1 }, (f[0][2] + f[1][2] + f[2][2] + f[3][2]) / 4, bias);
+        });
+        return out;
+      };
+      pen.box = function (x0, x1, y0, y1, z0, z1, rgb, al, fill, bias) {
+        var v = [];
+        for (var k = 0; k < 8; k++) v.push([k & 1 ? x1 : x0, k & 2 ? y1 : y0, k & 4 ? z1 : z0]);
+        return pen.solid(v, rgb, al, fill, bias);
+      };
+      // type printed onto a surface: o = start of the baseline, u = reading direction, v = up, h = size
+      pen.print = function (txt, o, u, v, h, rgb, al, align, bias) {
+        if (al < 0.02) return;
+        var a = g.P(o[0], o[1], o[2]), x = g.P(o[0] + u[0] * h, o[1] + u[1] * h, o[2] + u[2] * h), y = g.P(o[0] + v[0] * h, o[1] + v[1] * h, o[2] + v[2] * h);
+        if (a[2] < -3.2 || (x[0] - a[0]) * (y[1] - a[1]) - (x[1] - a[1]) * (y[0] - a[0]) > 0) return;
+        add({ txt: txt, m: [(x[0] - a[0]) / 100, (x[1] - a[1]) / 100, (a[0] - y[0]) / 100, (a[1] - y[1]) / 100, a[0], a[1]], rgb: rgb, al: al, align: align || "left" }, a[2], bias || 0.2);
+      };
+      function paint(o) {
+        var col = "rgba(" + o.rgb + "," + Math.min(1, o.al).toFixed(3) + ")";
+        if (o.lamp) g.light(o.lamp, o.r, o.rgb, o.al);
+        else if (o.txt) {
+          c.save();
+          c.transform.apply(c, o.m);
+          c.font = "800 expanded 100px Archivo, sans-serif";
+          c.textAlign = o.align;
+          c.fillStyle = col;
+          c.fillText(o.txt, 0, 0);
+          c.restore();
+        } else if (o.dots) {
+          c.beginPath();
+          o.dots.forEach(function (p) { var r = Math.max(1, o.r * p[3]); c.rect(p[0] - r / 2, p[1] - r / 2, r, r); });
+          c.fillStyle = col;
+          c.fill();
+        } else {
+          c.beginPath();
+          o.sub.forEach(function (q) {
+            for (var i = 0; i < q.length; i++) { if (i) c.lineTo(q[i][0], q[i][1]); else c.moveTo(q[i][0], q[i][1]); }
+            if (q.length > 2 && !o.open) c.closePath();
+          });
+          if (o.fill) { c.fillStyle = "rgba(" + o.fill + "," + (o.fa === undefined ? Math.min(1, o.al * 3) : o.fa).toFixed(3) + ")"; c.fill(); }
+          if (o.rgb) { c.strokeStyle = col; c.lineWidth = o.lw; c.stroke(); }
+        }
+        if (!o.kids) return;
+        if (o.clip) { c.save(); c.clip(); }
+        o.kids.forEach(paint);
+        if (o.clip) c.restore();
+      }
+      pen.flush = function () {
+        L.sort(function (m, n) { return n.z - m.z; });
+        c.lineJoin = "round";
+        L.forEach(paint);
+        c.lineWidth = 1;
+      };
+      return pen;
+    }
+
+    function rep(n, fn) { var a = []; for (var i = 0; i < n; i++) a.push(fn(i)); return a; }
+    // shapes on a front (x, y) or, with flat, on a top surface (x, z)
+    function pt(a, b, flat) { return flat ? [a, 0, b] : [a, b, 0]; }
+    function seg(a0, b0, a1, b1, flat) { return [pt(a0, b0, flat), pt(a1, b1, flat)]; }
+    function quad(a0, b0, a1, b1, flat) { return [pt(a0, b0, flat), pt(a1, b0, flat), pt(a1, b1, flat), pt(a0, b1, flat), pt(a0, b0, flat)]; }
+    function circle(a, b, r, flat) { return rep(15, function (i) { return pt(a + Math.cos(i * 0.4488) * r, b + Math.sin(i * 0.4488) * r, flat); }); }
+    function rims(fans, flat) { return fans.map(function (f) { return circle(f[0], f[1], f[2], flat); }); }
+    function blades(fans, t, flat) {
+      var out = [];
+      fans.forEach(function (f, k) {
+        for (var n = 0; n < 4; n++) {
+          var a = t * 8 + k + n * 1.5708;
+          out.push(seg(f[0] + Math.cos(a) * f[2] * 0.2, f[1] + Math.sin(a) * f[2] * 0.2, f[0] + Math.cos(a + 0.5) * f[2] * 0.9, f[1] + Math.sin(a + 0.5) * f[2] * 0.9, flat));
+        }
+      });
+      return out;
+    }
+    // a cable follows its corner points in rounded bends
+    function cable(pts, r) {
+      var out = [pts[0]];
+      for (var i = 1; i < pts.length - 1; i++) {
+        var a = pts[i - 1], b = pts[i], d = pts[i + 1];
+        var p = mix(b, a, Math.min(0.5, r / (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1))), q = mix(b, d, Math.min(0.5, r / (Math.hypot(d[0] - b[0], d[1] - b[1], d[2] - b[2]) || 1)));
+        for (var n = 0; n < 5; n++) out.push(mix(mix(p, b, n / 4), mix(b, q, n / 4), n / 4));
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    // rack parts. ink and dim: lines on the front, led: lights, col: coloured lines, back: rear side,
+    // top, glass, fan, arm and trace: what shows when the part is pulled out. h = height, d = depth
+    var U = 0.09, DEPTH = { fiber: 0.25, switch: 0.5, patch: 0.14, wall: 0.45, srv: 0.74, big: 0.78, kvm: 0.6, disk: 0.74, ups: 0.7, blank: 0.02 };
+    function jack(i) { return -0.2585 + i * 0.0315 + (i > 5 ? 0.008 : 0); } // x of a switch port
+    function rear(h, extra) {
+      return [quad(-0.31, h * 0.1, -0.19, h * 0.9), quad(-0.175, h * 0.1, -0.055, h * 0.9), quad(-0.223, h * 0.3, -0.198, h * 0.7), quad(-0.088, h * 0.3, -0.063, h * 0.7), circle(-0.262, h / 2, Math.min(0.026, h * 0.3)), circle(-0.127, h / 2, Math.min(0.026, h * 0.3))]
+        .concat(rep(3, function (i) { return quad(-0.03 + i * 0.05, h * 0.25, 0.005 + i * 0.05, h * 0.6); }), extra || []);
+    }
+    // inside of a server: drive cables, fans, two CPUs between RAM, cards, two power supplies
+    function server(d, art) {
+      art.top = [quad(-0.3, 0.02, 0.3, d - 0.05, 1), quad(-0.28, 0.18, 0.28, 0.28, 1), quad(0.09, d - 0.24, 0.185, d - 0.06, 1), quad(0.195, d - 0.24, 0.29, d - 0.06, 1), quad(-0.27, d - 0.22, 0.03, d - 0.195, 1), quad(-0.27, d - 0.14, 0.03, d - 0.115, 1)]
+        .concat(rep(7, function (i) { return seg(-0.21 + i * 0.07, 0.03, -0.21 + i * 0.07, 0.16, 1); }));
+      [-0.13, 0.13].forEach(function (x) {
+        art.top.push(quad(x - 0.055, 0.34, x + 0.055, 0.46, 1));
+        rep(5, function (i) { art.top.push(seg(x - 0.036 + i * 0.018, 0.35, x - 0.036 + i * 0.018, 0.45, 1)); });
+        rep(6, function (i) { var m = x + (i < 3 ? -0.105 : 0.075) + (i % 3) * 0.014; art.top.push(seg(m, 0.325, m, 0.475, 1)); });
+      });
+      art.fan = rep(5, function (i) { return [-0.22 + i * 0.11, 0.23, 0.044]; }).concat([[0.138, d - 0.11, 0.036], [0.243, d - 0.11, 0.036]]);
+      art.trace = [[-0.16, 0, d - 0.08], [-0.16, 0, 0.5], [-0.13, 0, 0.4], [0.13, 0, 0.4], [0.13, 0, 0.24], [0.06, 0, 0.06]];
+      return art;
+    }
+    var ART = {
+      fiber: function (h) {
+        return {
+          dim: [seg(-0.28, h * 0.84, 0.28, h * 0.84)],
+          col: rep(12, function (j) { return [[quad(-0.27 + j * 0.046, h * 0.2, -0.238 + j * 0.046, h * 0.68)], FIBER[j]]; }),
+          top: [quad(-0.29, 0.02, 0.29, 0.2, 1)],
+          glass: rep(12, function (j) { return [[circle(j % 2 ? 0.14 : -0.14, 0.11, 0.025 + j * 0.005, 1)], FIBER[j]]; })
+        };
+      },
+      switch: function (h) {
+        return {
+          ink: rep(24, function (i) { var x = jack(i % 12); return quad(x - 0.0115, h * (i > 11 ? 0.1 : 0.58), x + 0.0115, h * (i > 11 ? 0.4 : 0.88)); }).concat(rep(4, function (i) { return quad(0.145 + i * 0.036, h * 0.28, 0.171 + i * 0.036, h * 0.68); })),
+          led: rep(24, function (i) { return [jack(i % 12) + (i > 11 ? 0.0055 : -0.0055), h * 0.49, 0]; }).concat(rep(4, function (i) { return [0.158 + i * 0.036, h * 0.84, 0]; })),
+          top: [quad(-0.3, 0.02, 0.3, 0.45, 1), quad(-0.07, 0.19, 0.07, 0.31, 1), quad(-0.04, 0.215, 0.04, 0.285, 1), quad(-0.29, 0.33, -0.12, 0.44, 1), quad(0.12, 0.33, 0.29, 0.44, 1)]
+            .concat(rep(14, function (i) { return [[-0.26 + i * 0.04, 0, 0.04], [-0.26 + i * 0.04, 0, 0.1], [-0.055 + i * 0.0085, 0, 0.19]]; })),
+          fan: [[-0.05, 0.39, 0.04], [0.05, 0.39, 0.04]],
+          trace: [[-0.22, 0, 0.04], [-0.22, 0, 0.1], [-0.03, 0, 0.19], [0.03, 0, 0.25], [0.05, 0, 0.19], [0.22, 0, 0.1], [0.22, 0, 0.04]],
+          back: rear(h)
+        };
+      },
+      patch: function (h) {
+        return {
+          ink: rep(24, function (i) { var x = -0.272 + i * 0.0222 + Math.floor(i / 6) * 0.006; return quad(x, h * 0.2, x + 0.015, h * 0.58); }),
+          dim: rep(4, function (i) { return quad(-0.272 + i * 0.139, h * 0.7, -0.146 + i * 0.139, h * 0.86); }),
+          top: [quad(-0.29, 0.02, 0.29, 0.09, 1)].concat(rep(24, function (i) { return seg(-0.265 + i * 0.023, 0.03, -0.265 + i * 0.023, 0.08, 1); }))
+        };
+      },
+      wall: function (h) {
+        return {
+          rgb: ORANGE,
+          ink: rep(6, function (i) { return quad(-0.1 + i * 0.036, h * 0.25, -0.074 + i * 0.036, h * 0.65); }).concat([quad(0.15, h * 0.16, 0.29, h * 0.84)]),
+          dim: rep(4, function (i) { return seg(-0.29, h * (0.14 + i * 0.24), -0.15, h * (0.14 + i * 0.24)); }).concat(rep(9, function (i) { var r = Math.floor(i / 3), x = -0.29 + (i % 3) * 0.056 + (r % 2) * 0.028; return seg(x, h * (0.14 + r * 0.24), x, h * (0.38 + r * 0.24)); })),
+          led: rep(9, function (i) { return [0.17 + (i % 3) * 0.05, h * (0.32 + Math.floor(i / 3) * 0.18), 0]; }),
+          top: [quad(-0.3, 0.02, 0.3, 0.4, 1), quad(-0.06, 0.12, 0.06, 0.24, 1), quad(-0.03, 0.15, 0.03, 0.21, 1), quad(0.13, 0.26, 0.29, 0.39, 1)].concat(rep(4, function (i) { return seg(-0.13 + i * 0.015, 0.1, -0.13 + i * 0.015, 0.26, 1); })),
+          fan: [[-0.2, 0.33, 0.05], [-0.08, 0.33, 0.05]],
+          trace: [[-0.08, 0, 0.03], [-0.03, 0, 0.12], [0.03, 0, 0.24], [0.06, 0, 0.12], [0.08, 0, 0.03]],
+          back: rear(h)
+        };
+      },
+      srv: function (h, d) {
+        return server(d, {
+          ink: rep(4, function (i) { return quad(-0.29 + i * 0.118, h * 0.12, -0.182 + i * 0.118, h * 0.88); }).concat([circle(0.24, h * 0.5, 0.017)]),
+          dim: rep(8, function (i) { var x = -0.28 + (i >> 1) * 0.118; return seg(x, h * (i % 2 ? 0.36 : 0.62), x + 0.066, h * (i % 2 ? 0.36 : 0.62)); }),
+          led: rep(4, function (i) { return [-0.194 + i * 0.118, h * 0.3, 0]; }).concat([[0.282, h * 0.32, 0], [0.282, h * 0.68, 0]]),
+          back: rear(h, [quad(0.13, h * 0.2, 0.31, h * 0.75)])
+        });
+      },
+      big: function (h, d) {
+        function bay(i) { return -0.29 + i * 0.0325 + (i > 7 ? 0.014 : 0); }
+        return server(d, {
+          ink: rep(16, function (i) { return quad(bay(i), h * 0.1, bay(i) + 0.027, h * 0.9); }).concat([circle(0.275, h * 0.66, 0.018)]),
+          dim: rep(16, function (i) { return seg(bay(i) + 0.0135, h * 0.34, bay(i) + 0.0135, h * 0.8); }),
+          led: rep(16, function (i) { return [bay(i) + 0.0135, h * 0.2, 0]; }).concat([[0.265, h * 0.3, 0], [0.285, h * 0.3, 0]]),
+          back: rear(h, rep(6, function (i) { return quad(0.13 + i * 0.031, h * 0.12, 0.148 + i * 0.031, h * 0.88); }))
+        });
+      },
+      kvm: function (h) {
+        return {
+          ink: [quad(-0.09, h * 0.3, 0.09, h * 0.7), quad(-0.29, h * 0.28, -0.23, h * 0.72), quad(0.23, h * 0.28, 0.29, h * 0.72)],
+          dim: [seg(-0.21, h * 0.5, -0.11, h * 0.5), seg(0.11, h * 0.5, 0.21, h * 0.5)],
+          top: [quad(-0.28, 0.03, 0.28, 0.2, 1), quad(-0.07, 0.22, 0.07, 0.29, 1)].concat(rep(4, function (i) { return seg(-0.27, 0.064 + i * 0.034, 0.27, 0.064 + i * 0.034, 1); }), rep(13, function (i) { return seg(-0.24 + i * 0.04, 0.04, -0.24 + i * 0.04, 0.166, 1); })),
+          back: rear(h)
+        };
+      },
+      disk: function (h, d) {
+        function bay(i) { return [-0.29 + (i % 4) * 0.1475, h * (0.03 + Math.floor(i / 4) * 0.243)]; }
+        function spot(i) { return [-0.225 + (i % 4) * 0.15, 0.13 + Math.floor(i / 4) * 0.2]; }
+        return {
+          rgb: BLUE,
+          ink: rep(16, function (i) { var b = bay(i); return quad(b[0], b[1], b[0] + 0.137, b[1] + h * 0.21); }),
+          dim: rep(48, function (i) { var b = bay(Math.floor(i / 3)), y = b[1] + h * (0.055 + (i % 3) * 0.05); return seg(b[0] + 0.012, y, b[0] + 0.1, y); }),
+          led: rep(32, function (i) { var b = bay(i >> 1); return [b[0] + 0.122, b[1] + h * (i % 2 ? 0.06 : 0.14), 0]; }),
+          top: [quad(-0.31, 0.02, 0.31, d - 0.05, 1)].concat(rims(rep(24, function (i) { return spot(i % 12).concat(i > 11 ? 0.018 : 0.06); }), 1), rep(12, function (i) { var p = spot(i); return quad(p[0] - 0.068, p[1] - 0.09, p[0] + 0.068, p[1] + 0.09, 1); })),
+          arm: rep(12, spot),
+          back: rear(h, [quad(0.13, h * 0.12, 0.31, h * 0.46), quad(0.13, h * 0.54, 0.31, h * 0.88)])
+        };
+      },
+      ups: function (h) {
+        function cell(i) { return [-0.28 + (i % 3) * 0.19, 0.04 + Math.floor(i / 3) * 0.3]; }
+        return {
+          ink: [quad(-0.29, h * 0.4, -0.08, h * 0.84), circle(0, h * 0.62, 0.03), circle(0, h * 0.62, 0.018)],
+          dim: rep(7, function (i) { return seg(0.08, h * (0.18 + i * 0.11), 0.29, h * (0.18 + i * 0.11)); }).concat([seg(-0.29, h * 0.24, 0.03, h * 0.24)]),
+          col: [[rep(5, function (i) { return quad(-0.275 + i * 0.037, h * 0.5, -0.247 + i * 0.037, h * 0.74); }), GREEN]],
+          led: [[0.05, h * 0.62, 0]],
+          top: [quad(-0.3, 0.02, 0.3, 0.65, 1)].concat(rep(6, function (i) { var p = cell(i); return quad(p[0], p[1], p[0] + 0.17, p[1] + 0.28, 1); })),
+          // plus and minus poles
+          glass: [
+            [rep(12, function (i) { var p = cell(i >> 1), x = p[0] + 0.04, z = p[1] + 0.05; return i % 2 ? seg(x - 0.016, z, x + 0.016, z, 1) : seg(x, z - 0.016, x, z + 0.016, 1); }), RED],
+            [rep(6, function (i) { var p = cell(i); return seg(p[0] + 0.114, p[1] + 0.05, p[0] + 0.146, p[1] + 0.05, 1); }), BLUE]
+          ],
+          back: rep(12, function (i) { return quad(-0.29 + (i % 6) * 0.07, h * (i > 5 ? 0.55 : 0.2), -0.24 + (i % 6) * 0.07, h * (i > 5 ? 0.82 : 0.47)); }).concat([quad(0.16, h * 0.2, 0.3, h * 0.82)])
+        };
+      },
+      blank: function (h) { return { dim: rep(15, function (i) { return seg(-0.21 + i * 0.03, h * 0.25, -0.21 + i * 0.03, h * 0.75); }) }; }
+    };
+
+    // spec: parts from top to bottom with their height in units, 20 in total; trunk: colours of the fibres that come in from above
+    function rack(spec, x, z, trunk) {
+      var r = { x: x, z: z, al: 1, wired: 1, units: [], groups: [], flow: [], ties: [] }, y = 0.93;
+      spec.split(" ").forEach(function (w, i) {
+        var k = w.replace(/\d/, ""), h = (+w.replace(/\D/g, "") || 1) * U;
+        y -= h;
+        r.units.push({ k: k, tag: k === "big" ? "srv" : k, y: y, h: h - 0.008, d: DEPTH[k], art: ART[k](h - 0.008, DEPTH[k]), e: 1, dz: 0, out: 0, o: 0, boot: -1, lit: true, hl: false, hit: [], ph: i * 1.7 + x * 5 });
+      });
+      function find(k) { return r.units.filter(function (m) { return m.k === k; })[0]; }
+      // side: where the cable runs, a and b: the parts it is plugged into
+      function lay(side, rgb, lw, a, b, corners) {
+        var za, zb, pts, key = side + rgb + lw, set = r.groups.filter(function (q) { return q.key === key; })[0];
+        if (!set) r.groups.push(set = { key: key, side: side, rgb: rgb, lw: lw, list: [] });
+        function path() {
+          if (a.dz !== za || b.dz !== zb) pts = cable(corners(za = a.dz, zb = b.dz), 0.05);
+          return pts;
+        }
+        set.list.push(path);
+        return path;
+      }
+      var F = find("fiber"), S = find("switch"), N = find("patch"), yF = F.y + F.h * 0.44, yN = N.y + N.h * 0.5;
+      trunk.forEach(function (j, k) {
+        var x1 = -0.254 + j * 0.046, dx = (k % 3) * 0.011, dz = Math.floor(k / 3) * 0.013;
+        r.flow.push({ rgb: FIBER[j], r: 4, runs: [lay("front", FIBER[j], 1.2, F, F, function (f) {
+          return [[-0.31 + dx, 1.24, 0.1 + dz], [-0.31 + dx, 1.07, 0.04 + dz], [-0.352 + dx, 0.99, -0.05], [-0.352 + dx, yF + 0.01, -0.05 - dz], [x1 - 0.02, yF, f - 0.05 - dz], [x1, yF, f + 0.012]];
+        })] });
+      });
+      // short fibres from the panel to the uplink ports of the switch
+      rep(4, function (k) {
+        var x1 = -0.208 + k * 0.138, x2 = 0.158 + k * 0.036;
+        lay("front", FIBER[1 + k * 3], 1.5, F, S, function (f, s) {
+          return [[x1, yF, f + 0.012], [x1, yF - 0.012, f - 0.06], [(x1 + x2) / 2, S.y + S.h * 0.75, Math.min(f, s) - 0.09], [x2, S.y + S.h * 0.48, s - 0.06], [x2, S.y + S.h * 0.48, s + 0.012]];
+        });
+      });
+      // every switch is patched to the panel below it
+      r.units.forEach(function (m, i) {
+        var n = r.units[i + 1];
+        if (m.k === "switch" && n.k === "patch") rep(10, function (k) {
+          var x1 = jack(k), x2 = -0.2645 + k * 0.0444 + Math.floor(k / 3) * 0.006, y2 = n.y + n.h * 0.39;
+          lay("front", BLUE, 1.5, m, n, function (a, b) {
+            return [[x1, m.y + m.h * 0.25, a + 0.012], [x1, m.y + m.h * 0.1, a - 0.05], [x2, y2 + 0.012, b - 0.05], [x2, y2, b + 0.012]];
+          });
+        });
+      });
+      // copper from the tray ends at the back of the patch panel
+      rep(4, function (k) {
+        lay("back", BLUE, 1.5, N, N, function (n) {
+          return [[-0.03 + k * 0.02, 1.2, 0.84], [-0.03 + k * 0.02, yN, 0.84], [-0.18 + k * 0.12, yN, 0.5], [-0.18 + k * 0.12, yN, n + 0.012 + N.d]];
+        });
+      });
+      // one network cable per device: out of the switch, down the side channel, in at the back
+      var hosts = r.units.filter(function (m) { return /srv|big|disk|wall/.test(m.k); });
+      hosts.forEach(function (m, n) {
+        var x1 = jack(11 - n), y1 = S.y + S.h * 0.73, y2 = S.y + S.h + 0.004 - n * Math.min(0.009, 0.06 / hosts.length), zv = 0.5 + n * 0.024, yc = m.yc = m.y + Math.min(m.h * 0.42, 0.07);
+        r.flow.push({ rgb: BLUE, r: 9, runs: [
+          lay("front", BLUE, 1.1, S, S, function (s) { return [[x1, y1, s + 0.012], [x1, y1, s - 0.05], [0.33, y2, -0.05], [0.405, y2, -0.02]]; }),
+          lay("right", BLUE, 1.5, S, S, function () { return [[0.405, y2, -0.02], [0.405, y2, zv], [0.405, yc, zv], [0.405, yc, 0.87]]; }),
+          lay("back", BLUE, 1.5, m, m, function (a) { return [[0.405, yc, 0.87], [0.385, yc, 0.94], [0.04, yc, 0.94], [0.0375, yc, a + 0.012 + m.d]]; })
+        ] });
+      });
+      rep(6, function (i) {
+        var y = 0.5 - i * 0.2, gone = hosts.filter(function (m) { return m.yc > y; }).length;
+        if (gone < hosts.length) r.ties.push([[0.41, y, 0.488 + gone * 0.024], [0.41, y, 0.488 + hosts.length * 0.024]]);
+      });
+      // two power cords per device, one to each strip
+      r.units.forEach(function (m) {
+        if (/fiber|patch|blank/.test(m.k)) return;
+        var yc = m.y + Math.min(m.h / 2, 0.05);
+        lay("back", RED, 1.6, m, m, function (a) { return [[-0.21, yc, a + 0.012 + m.d], [-0.21, yc, 0.9], [-0.29, yc - 0.012, 0.955], [-0.305, yc - 0.012, 0.9]]; });
+        lay("back", RED, 1.6, m, m, function (a) { return [[-0.075, yc, a + 0.012 + m.d], [-0.075, yc, 0.92], [0.22, yc - 0.018, 0.975], [0.305, yc - 0.012, 0.9]]; });
+      });
+      [-0.305, 0.305].forEach(function (px) { lay("back", RED, 2.4, F, F, function () { return [[px, -0.86, 0.88], [px, -1, 0.88]]; }); });
+      return r;
+    }
+    var HOLES = rep(41, function (i) { return [0, -0.9 + i * 0.045, 0]; });
+    var ROOF = [quad(-0.33, 0.04, -0.2, 0.2, 1), quad(-0.22, 0.4, 0.22, 0.74, 1), quad(-0.14, 0.79, 0.14, 0.88, 1)].concat(rims([[-0.11, 0.57, 0.09], [0.11, 0.57, 0.09]], 1), rep(6, function (i) { return seg(-0.31 + i * 0.018, 0.05, -0.31 + i * 0.018, 0.19, 1); }));
+    var PLUGS = rep(18, function (i) { return quad(-0.012, -0.8 + i * 0.09, 0.012, -0.75 + i * 0.09); });
+    function cabinet(pen, g, t, r) {
+      var e = g.eye(), x = r.x, z = r.z, al = r.al, fine = al * ramp(al, 0.15, 0.5), base = pen.shift;
+      var see = { front: e[2] < z, back: e[2] > z + 0.9, right: e[0] > x + 0.37, left: e[0] < x - 0.37, top: e[1] > 1, bottom: e[1] < -1 };
+      // parts on a side that faces the viewer are painted last, parts on the far side first
+      function side(k, n) { return see[k] ? n : -n; }
+      pen.box(x - 0.37, x + 0.37, -1, -0.93, z, z + 0.9, INK, al * 0.7, "0,0,0", side("bottom", 3));
+      var roof = pen.box(x - 0.37, x + 0.37, 0.95, 1, z, z + 0.9, INK, al * 0.7, "0,0,0", side("top", 3))[4];
+      if (roof) pen.lines(ROOF, [x, 1, z], INK, fine * 0.35, 1, 0, roof);
+      rep(4, function (n) {
+        var right = n & 1, back = n & 2, px = x + (right ? 0.353 : -0.353), pz = z + (back ? 0.87 : 0);
+        var post = pen.box(px - 0.015, px + 0.015, -0.93, 0.95, pz, pz + 0.03, INK, al * 0.55, "0,0,0", see[right ? "right" : "left"] || see[back ? "back" : "front"] ? 3 : -3);
+        if (!back && post[0]) pen.dots(HOLES, [px, 0, z], 0.007, INK, fine * 0.6, post[0]);
+        if (!back) return;
+        px = x + (right ? 0.305 : -0.305);
+        var strip = pen.box(px - 0.025, px + 0.025, -0.86, 0.88, z + 0.86, z + 0.9, INK, al * 0.6, "0,0,0", side("back", 3));
+        if (strip[1]) pen.lines(PLUGS, [px, 0, z + 0.9], INK, fine * 0.5, 1, 0, strip[1]);
+      });
+      r.units.forEach(function (m, i) {
+        var a = al * m.e, show = fine * m.e, art = m.art, y1 = m.y + m.h, z0 = z + 0.012 + m.dz, z1 = z0 + m.d, out = m.dz < -0.02;
+        function part(from, to) { return pen.box(x - 0.335, x + 0.335, m.y, y1, from, to, INK, a * (m.hl ? 1 : 0.5), "0,0,0"); }
+        var rest = out && z1 > z ? part(z, z1) : [];
+        // what sticks out hides the posts, and the cables too unless they are plugged into its front
+        if (out) pen.shift = base - side("front", /fiber|switch|patch/.test(m.k) ? 3.5 : 4.5);
+        var body = part(z0, out ? Math.min(z, z1) : z1), f = body[0], b = rest[1] || body[1], top = body[4], q = [x, m.y, z0];
+        m.hit = body.concat(rest);
+        if (f) {
+          var on = [], off = [];
+          pen.lines(art.ink || [], q, INK, show * (m.hl ? 0.9 : 0.48), 1, 0, f);
+          pen.lines(art.dim || [], q, INK, show * 0.22, 1, 0, f);
+          (art.col || []).forEach(function (k) { pen.lines(k[0], q, k[1], show * 0.85, 1, 0, f); });
+          (art.led || []).forEach(function (p, j) { (m.lit && Math.sin(t * (3 + (j * 7 + i) % 9) + j * 1.3 + m.ph) > -0.3 ? on : off).push(p); });
+          pen.dots(off, q, 0.01, INK, show * 0.25, f);
+          pen.dots(on, q, 0.012, art.rgb || GREEN, a, f);
+        }
+        if (b && art.back) pen.lines(art.back, [x, m.y, z1], INK, show * 0.45, 1, 0, b);
+        if (top && out) {
+          var w = [x, y1, z0], open = show * clamp(-m.dz * 6, 0, 1), fan = art.fan || [];
+          top.clip = true;
+          pen.lines(art.top || [], w, INK, open * 0.6, 1, 0, top);
+          (art.glass || []).forEach(function (k) { pen.lines(k[0], w, k[1], open * 0.9, 1, 0, top); });
+          pen.lines(rims(fan, 1), w, INK, open * 0.7, 1, 0, top);
+          pen.lines(blades(fan, t, 1), w, INK, open * 0.6, 1, 0, top);
+          // read heads swing across the platters
+          pen.lines((art.arm || []).map(function (p, j) {
+            var a = 2.2 + 0.32 * Math.sin(t * (2 + j % 4) + j * 2), px = p[0] + 0.055, pz = p[1] - 0.075;
+            return seg(px, pz, px + Math.cos(a) * 0.085, pz + Math.sin(a) * 0.085, 1);
+          }), w, INK, open, 1.6, 0, top);
+          if (art.trace) rep(3, function (n) {
+            var p = along(art.trace, (t * 0.32 + n / 3) % 1);
+            pen.lamp([p[0] + w[0], p[1] + w[1], p[2] + w[2]], 10, [TEAL, GREEN, YELLOW][n], open, 0, top);
+          });
+          // the console flips its screen up
+          if (m.k === "kvm") {
+            var lid = ramp(-m.dz, 0.25, 0.5) * 1.75, ly = y1 + Math.sin(lid) * 0.3, lz = z0 + 0.32 - Math.cos(lid) * 0.3;
+            pen.face([[x - 0.28, y1, z0 + 0.32], [x + 0.28, y1, z0 + 0.32], [x + 0.28, ly, lz], [x - 0.28, ly, lz]], INK, open * 0.9, "0,0,0", 0.4);
+            if (lid > 1.2) pen.print(Math.sin(t * 5) >= 0 ? "$ _" : "$", [x - 0.24, ly - 0.1, lz - 0.01], [1, 0, 0], [0, 1, 0], 0.09, GREEN, ramp(lid, 1.2, 1.7) * a, "left", 0.6);
+          }
+        }
+        pen.shift = base;
+      });
+      var wired = fine * r.wired, thin = Math.min(1, g.scale() / 190); // on a small canvas thick cables would merge into one band
+      if (wired < 0.02) return;
+      r.groups.forEach(function (k) { pen.lines(k.list.map(function (p) { return p(); }), [x, 0, z], k.rgb, wired * 0.7, k.lw * thin, side(k.side, 4)); });
+      pen.lines(r.ties, [x, 0, z], INK, wired * 0.8, 2, side("right", 4.2));
+      r.flow.forEach(function (k, n) {
+        var p = along([].concat.apply([], k.runs.map(function (run) { return run(); })), (t * 0.3 + n * 0.37) % 1);
+        pen.lamp([p[0] + x, p[1], p[2] + z], k.r, k.rgb, wired, side(p[2] < 0 || p[1] > 1 ? "front" : p[0] > 0.39 ? "right" : "back", 4.4));
+      });
+    }
+
+    var MIXED = "fiber switch patch wall blank srv srv srv big2 big2 kvm disk4 ups3";
+    var RACK = rack(MIXED, 0, -0.45, rep(12, function (j) { return j; })), picked = -1, rackInfo = $("#rackInfo");
+    var GEAR = {
+      de: {
+        fiber: ["Glasfaser", "Hier kommen die Fasern aus der Kabeltrasse an."],
+        switch: ["Switch", "Verbindet alle Geräte im Rack miteinander."],
+        patch: ["Patchpanel", "Hier enden die Netzwerkkabel aus der Trasse, umgesteckt wird vorn."],
+        wall: ["Firewall", "Entscheidet, welcher Datenverkehr hinein und hinaus darf."],
+        srv: ["Server", "vorn die Festplatten, dahinter Lüfter, zwei CPUs mit Arbeitsspeicher, Steckkarten und Netzteile."],
+        kvm: ["Konsole", "Bildschirm und Tastatur für die Arbeit direkt am Rack."],
+        disk: ["Storage", "Viele Festplatten für Daten und Backups."],
+        ups: ["USV", "Akkus überbrücken kurze Stromausfälle."]
+      },
+      en: {
+        fiber: ["Fiber", "The fibers from the cable tray arrive here."],
+        switch: ["Switch", "Connects all devices in the rack."],
+        patch: ["Patch panel", "Network cables from the tray end here and are re-plugged at the front."],
+        wall: ["Firewall", "Decides which traffic may enter and leave."],
+        srv: ["Server", "drives at the front, then fans, two CPUs with memory, expansion cards and power supplies."],
+        kvm: ["Console", "Screen and keyboard for working right at the rack."],
+        disk: ["Storage", "Many drives for data and backups."],
+        ups: ["UPS", "Batteries bridge short power cuts."]
+      }
+    };
+    // one name per group of equal parts
+    var NAMED = RACK.units.reduce(function (a, m) {
+      var last = a[a.length - 1];
+      if (last && last.tag === m.tag) last.y0 = m.y;
+      else if (m.k !== "blank") a.push({ tag: m.tag, y0: m.y, y1: m.y + m.h });
+      return a;
+    }, []);
     function hitUnit(x, y) {
       var best = -1, bz = Infinity;
-      units.forEach(function (s, i) {
-        if (s.q && inQuad(s.q, x, y) && s.q[0][2] < bz) { bz = s.q[0][2]; best = i; }
+      RACK.units.forEach(function (m, i) {
+        if (m.k !== "blank") m.hit.forEach(function (f) { if (f.z < bz && inQuad(f.sub[0], x, y)) { bz = f.z; best = i; } });
       });
       return best;
     }
+    function tellRack() {
+      var info = picked < 0 ? null : GEAR[lang][RACK.units[picked].tag];
+      rackInfo.textContent = info ? info[0] + ": " + info[1] : rackInfo.getAttribute("data-" + lang);
+    }
+    // only one part is out at a time, as in a real rack
+    function pickUnit(i) {
+      picked = i === picked ? -1 : i;
+      RACK.units.forEach(function (m, k) { m.out = k === picked ? 1 : 0; });
+      rackModel.look = picked < 0 ? null : [0.5, 0.5];
+      tellRack();
+    }
     function drawRack(g, t) {
-      var line = g.line, dot = g.dot, P = g.P, busy = false, sw = units[9];
-      function rect(x0, x1, y0, y1, z, al) {
-        line([x0, y0, z], [x1, y0, z], al); line([x1, y0, z], [x1, y1, z], al);
-        line([x1, y1, z], [x0, y1, z], al); line([x0, y1, z], [x0, y0, z], al);
-      }
-      function flat(x0, x1, y, z0, z1, al) {
-        line([x0, y, z0], [x1, y, z0], al); line([x1, y, z0], [x1, y, z1], al);
-        line([x1, y, z1], [x0, y, z1], al); line([x0, y, z1], [x0, y, z0], al);
-      }
-      frameEdges.forEach(function (e) { line(corners[e[0]], corners[e[1]], 1); });
-      line([-0.39, -RY, -RZ + 0.01], [-0.39, RY, -RZ + 0.01], 0.4);
-      line([0.39, -RY, -RZ + 0.01], [0.39, RY, -RZ + 0.01], 0.4);
-      units.forEach(function (s, i) {
-        var k = clamp((rackAsm - i * 0.055) / 0.45, 0, 1);
-        s.e = 1 - Math.pow(1 - k, 3);
-        s.o += (s.out - s.o) * 0.14;
-        if (k < 1 || Math.abs(s.out - s.o) > 0.002) busy = true;
-        if (k < 1) s.boot = -1; else if (s.boot < 0) s.boot = t;
-        s.lit = reduce || (s.boot >= 0 && t - s.boot > 0.35);
-        s.dz = -(1 - s.e) * 1.7 - s.o * 0.62;
+      var busy = false, c = g.c, size = g.size(), pen = painter(g), show = ramp(rackAsm, 0.9, 1), pull = 0, drift = 0;
+      RACK.wired = show;
+      RACK.units.forEach(function (m, i) {
+        var k = clamp((rackAsm - i * 0.042) / 0.45, 0, 1);
+        m.e = 1 - Math.pow(1 - k, 3);
+        m.o += (m.out - m.o) * (reduce ? 1 : 1 - Math.pow(0.88, g.dt));
+        if (k < 1 || Math.abs(m.out - m.o) > 0.002) busy = true;
+        if (k < 1) m.boot = -1; else if (m.boot < 0) m.boot = t;
+        m.lit = reduce || (m.boot >= 0 && t - m.boot > 0.35);
+        m.dz = -(1 - m.e) * 1.7 - m.o * (m.d - 0.04);
+        pull += m.o;
+        drift += m.o * m.y;
       });
-      units.forEach(function (s, i) {
-        var al = s.e * (s.hl ? 1 : 0.78);
-        if (al < 0.02) { s.q = null; return; }
-        var x0 = -0.36, x1 = 0.36, y0 = s.y, y1 = s.y + 0.15, z0 = ZF + s.dz, z1 = ZB + s.dz, j, n;
-        rect(x0, x1, y0, y1, z0, al);
-        line([x0, y1, z0], [x0, y1, z1], al * 0.35);
-        line([x1, y1, z0], [x1, y1, z1], al * 0.35);
-        if (s.o > 0.03) {
-          rect(x0, x1, y0, y1, z1, al * s.o * 0.5);
-          line([x0, y0, z0], [x0, y0, z1], al * s.o * 0.4);
-          line([x1, y0, z0], [x1, y0, z1], al * s.o * 0.4);
-        }
-        s.q = [P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)];
-        if (s.sw) {
-          for (j = 0; j < 24; j++) {
-            var on = s.lit && Math.sin(t * (5 + (j * 7) % 9) + j * 1.3) > 0.3;
-            dot(-0.3 + (j % 12) * 0.052, y0 + 0.045 + (j > 11 ? 0.06 : 0), z0, on ? 1.4 : 1, (on ? 0.95 : 0.16) * al);
-          }
-          return;
-        }
-        for (j = 0; j < 4; j++) {
-          var bx = -0.3 + j * 0.06;
-          line([bx, y0 + 0.035, z0], [bx, y1 - 0.035, z0], al * 0.45);
-          dot(bx + 0.03, y0 + 0.03, z0, 1, (s.lit && Math.sin(t * (9 + j * 3) + s.ph * (j + 1)) > 0.6 ? 0.9 : 0.12) * al);
-        }
-        var blink = s.lit && Math.sin(t * s.sp + s.ph) > 0.2;
-        if (blink) dot(0.29, y0 + 0.075, z0, 7, 0.12 * al);
-        dot(0.29, y0 + 0.075, z0, 2, (blink ? 1 : 0.2) * al);
-        dot(0.33, y0 + 0.075, z0, 1.6, (s.lit ? 0.85 : 0.15) * al);
-        if (s.o > 0.03) {
-          var a = al * s.o, yi = y1 - 0.012, fz = z0 + 0.14;
-          [-0.22, 0, 0.22].forEach(function (fx) {
-            var prev = null;
-            for (n = 0; n <= 12; n++) {
-              var an = n / 12 * 6.2832, pt = [fx + Math.cos(an) * 0.055, yi, fz + Math.sin(an) * 0.055];
-              if (prev) line(prev, pt, a * 0.8);
-              prev = pt;
-            }
-            for (n = 0; n < 3; n++) {
-              var ba = t * 14 + n * 2.094;
-              line([fx, yi, fz], [fx + Math.cos(ba) * 0.05, yi, fz + Math.sin(ba) * 0.05], a);
-            }
-          });
-          [-0.15, 0.15].forEach(function (cx) {
-            flat(cx - 0.06, cx + 0.06, yi, z0 + 0.34, z0 + 0.46, a * 0.8);
-            flat(cx - 0.03, cx + 0.03, yi, z0 + 0.37, z0 + 0.43, a * 0.5);
-          });
-          for (n = 0; n < 4; n++) line([-0.045 + n * 0.03, yi, z0 + 0.32], [-0.045 + n * 0.03, yi, z0 + 0.5], a * 0.6);
-          flat(0.16, 0.34, yi, z1 - 0.22, z1 - 0.02, a * 0.6);
-        }
-        var yc = y0 + 0.075, ys = sw.y + 0.075;
-        var path = [[0.3, yc, z1], [0.4, yc, ZB + 0.02], [0.4, ys, ZB + 0.02], [0.25 - i * 0.045, ys, ZB + sw.dz]];
-        for (j = 0; j < 3; j++) line(path[j], path[j + 1], al * 0.2 * sw.e);
-        if (s.lit && sw.lit) {
-          var f = (t * (0.3 + (i % 3) * 0.08) + s.ph) % 1, pk = along(path, i % 2 ? 1 - f : f);
-          dot(pk[0], pk[1], pk[2], 1.8, 0.95, FIBER[i]);
-          g.light(P(pk[0], pk[1], pk[2]), 11, FIBER[i], 0.8);
-        }
+      // step back a little so that an open part stays in the picture
+      rackModel.zoom = 0.4 - 0.035 * pull;
+      rackModel.cam.y = 0.04 + 0.12 * drift;
+      rackModel.cam.cx = size[0] > 420 ? 0.46 : 0.42;
+      cabinet(pen, g, t, RACK);
+      pen.flush();
+      if (show < 0.02) return busy;
+      // names beside the rack
+      var active = RACK.units.filter(function (m, i) { return m.hl || i === picked; })[0], lx = Math.min(size[0] * 0.79, size[0] - 80), ly = 0;
+      c.font = "600 " + (size[0] > 420 ? 13 : 12) + "px Archivo, sans-serif";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      NAMED.forEach(function (k) {
+        var edge = 0, ys = [k.y1, k.y0].map(function (h) {
+          var far = null;
+          rep(4, function (n) { var p = g.P(n & 1 ? 0.41 : -0.37, h, n & 2 ? 0.45 : -0.45); if (!far || p[0] > far[0]) far = p; });
+          edge = Math.max(edge, far[0]);
+          return far[1];
+        }), my = (ys[0] + ys[1]) / 2;
+        ly = Math.max(my, ly + 15);
+        c.strokeStyle = c.fillStyle = "rgba(" + INK + "," + (show * (!active ? 0.8 : active.tag === k.tag ? 1 : 0.3)).toFixed(3) + ")";
+        c.globalAlpha = 0.5;
+        c.beginPath();
+        c.moveTo(edge + 5, ys[0] + 2); c.lineTo(edge + 9, ys[0] + 2); c.lineTo(edge + 9, ys[1] - 2); c.lineTo(edge + 5, ys[1] - 2);
+        c.moveTo(edge + 9, my); c.lineTo(lx - 14, ly); c.lineTo(lx - 7, ly);
+        c.stroke();
+        c.globalAlpha = 1;
+        c.fillText(GEAR[lang][k.tag][0], lx, ly + 1);
       });
       return busy;
     }
+    var rackModel = {
+      yaw: 0.62, pitch: 0.2, min: -0.7, max: 0.9, zoom: 0.4, draw: drawRack,
+      cam: { x: 0, y: 0.04, z: 0, yaw: 0, pitch: 0, cx: 0.46, cy: 0.5, keep: 1 },
+      hold: function () { return picked >= 0 || RACK.units.some(function (m) { return m.hl; }); },
+      hover: function (x, y) {
+        var h = hitUnit(x, y);
+        RACK.units.forEach(function (m, i) { m.hl = i === h; });
+        return h >= 0;
+      },
+      tap: function (x, y) {
+        var h = hitUnit(x, y);
+        if (h >= 0) pickUnit(h);
+      },
+      key: function (e) {
+        if (e.key === "Escape") { if (picked >= 0) pickUnit(picked); return true; }
+        if (e.key !== "Enter" && e.key !== " ") return false;
+        for (var i = picked + 1; RACK.units[i] && RACK.units[i].k === "blank";) i++;
+        pickUnit(RACK.units[i] ? i : picked);
+        return true;
+      }
+    };
 
     var TR = 6, TS = 1 / (TR + 0.5), tiles = [], guys = [], lastCyc = 99, PLAYER = [RED, GREEN, BLUE, YELLOW, VIOLET, TEAL, ORANGE];
     for (var i = -TR; i <= TR; i++) {
@@ -1405,15 +1854,14 @@
       return best;
     }
 
-    // a bundle of glass fibres along a cubic Bezier curve; open() spreads the strands per position
-    function bundle(b, n, seg, twist, open) {
+    // a bundle of glass fibres along the curve at(0..1); open() spreads the strands per position
+    function bundle(at, n, seg, twist, open) {
       var out = [];
       for (var j = 0; j < n; j++) {
         var pts = [], a0 = j * 2.39996, r = Math.sqrt((j + 0.5) / n);
         for (var i = 0; i <= seg; i++) {
-          var s = i / seg, q = 1 - s, w = [q * q * q, 3 * q * q * s, 3 * q * s * s, s * s * s];
-          var a = a0 + s * twist, k = r * open(s, j);
-          pts.push([0, 1, 2].map(function (d) { return w[0] * b[0][d] + w[1] * b[1][d] + w[2] * b[2][d] + w[3] * b[3][d]; }).concat(Math.cos(a) * k, Math.sin(a) * k));
+          var s = i / seg, a = a0 + s * twist, k = r * open(s, j);
+          pts.push(at(s).concat(Math.cos(a) * k, Math.sin(a) * k));
         }
         out.push({ pts: pts, rgb: FIBER[j % 12], sp: 0.16 + (j * 0.618 % 1) * 0.16, ph: j * 0.377 % 1 });
       }
@@ -1440,7 +1888,9 @@
           c.stroke();
         }
         var end = q.length - 1, head = ((t * st.sp + st.ph) % 1) * 1.25 * end, h = Math.floor(head);
-        run(skip, end, 1.1, 0.34 * al);
+        // a strand that starts in mid-air fades in
+        for (var m = 0; skip && m < 5; m++) run(skip + m * 2, skip + m * 2 + 2, 1.1, 0.068 * (m + 0.5) * al);
+        run(skip && skip + 10, end, 1.1, 0.34 * al);
         for (var n = 0; n < 3; n++) if (h - n > skip && h - n <= end) run(h - n - 1, h - n, 2.4 - n * 0.5, (0.95 - n * 0.28) * al);
         if (h > skip && h <= end) g.light(q[h], 12, st.rgb, 0.8 * al);
         if (tip) g.light(q[end], tip * (0.8 + (h >= end ? 0.9 : 0)), st.rgb, al);
@@ -1449,7 +1899,10 @@
       c.lineCap = "butt";
     }
 
-    var heroStrands = bundle([[3, 0.35, 1.6], [1.5, 1.25, 1.5], [-0.45, 0.55, 0.6], [0.1, -0.15, -1.1]], 72, 46, 2.6, function (s, j) {
+    var heroStrands = bundle(function (s) {
+      var a = [3, 0.35, 1.6], b = [1.5, 1.25, 1.5], d = [-0.45, 0.55, 0.6], e = [0.1, -0.15, -1.1], m = mix(b, d, s);
+      return mix(mix(mix(a, b, s), m, s), mix(m, mix(d, e, s), s), s);
+    }, 72, 46, 2.6, function (s, j) {
       return 0.07 + Math.pow(s, 3.2) * (0.72 + (j * 0.71 % 1) * 0.5);
     });
     var heroModel = {
@@ -1465,26 +1918,23 @@
       }
     };
 
-    // target x y z, yaw, pitch, zoom: one camera per text step
+    // target x y z, yaw, pitch, zoom, zoom in portrait format: one camera per text step
     var CAMS = [
-      [-5, 0.12, 0, -0.5, 0.42, 0.46],
-      [0, 0.2, -0.3, 0.4, 0.13, 0.255],
-      [0, -0.02, -1.9, -0.5, 0.3, 0.5],
-      [0, 0, -1.9, 0.42, 0.24, 0.3],
-      [0, 0.7, -1.9, -0.3, 0.08, 0.292]
+      [-5, 0.12, 0, -0.5, 0.42, 0.46, 0.43],
+      [0, 0.3, 0, 0.38, 0.27, 0.205, 0.2],
+      [0, 0.12, 0, 2.55, 0.2, 0.27, 0.36],
+      [0, -0.02, -1.9, 0.5, 0.3, 0.5, 0.47],
+      [0, 0, -1.9, -0.42, 0.24, 0.3, 0.28],
+      [0, 0.7, -1.9, 0.3, 0.08, 0.292, 0.274]
     ];
-    var FACES = [[0, 1, 3, 2], [5, 4, 6, 7], [1, 5, 7, 3], [4, 0, 2, 6], [2, 3, 7, 6], [4, 5, 1, 0]];
     var STACK = [
-      { name: "Ubuntu 26.04 LTS", rgb: INK, y: -0.52, h: 0.22, from: 2, to: 4 },
-      { name: "nginx", rgb: GREEN, y: -0.24, h: 0.15, from: 2, to: 3 },
-      { name: "Pi-hole", rgb: VIOLET, y: -0.03, h: 0.15, from: 2, to: 3 },
-      { name: "Prometheus", rgb: ORANGE, y: 0.18, h: 0.15, from: 3, to: 4 },
-      { name: "Grafana", rgb: YELLOW, y: 0.39, h: 0.15, from: 3, to: 4 }
+      { name: "Ubuntu 26.04 LTS", rgb: INK, y: -0.52, h: 0.22, from: 3, to: 5 },
+      { name: "nginx", rgb: GREEN, y: -0.24, h: 0.15, from: 3, to: 4 },
+      { name: "Pi-hole", rgb: VIOLET, y: -0.03, h: 0.15, from: 3, to: 4 },
+      { name: "Prometheus", rgb: ORANGE, y: 0.18, h: 0.15, from: 4, to: 5 },
+      { name: "Grafana", rgb: YELLOW, y: 0.39, h: 0.15, from: 4, to: 5 }
     ];
     var VM = [0, 0, -1.9];
-    var labStrands = bundle([[-4.3, 0.12, 0.3], [-3.2, -0.9, -0.6], [-1.5, -1.35, -1.9], [0, -0.1, -0.5]], 12, 40, 9, function (s) {
-      return 0.02 + Math.sin(s * Math.PI) * 0.13;
-    });
     var scales = [];
     [[1.02, TEAL], [1.25, BLUE]].forEach(function (shell, layer) {
       for (var row = 0; row < 8; row++) {
@@ -1493,115 +1943,137 @@
       }
     });
     var SCALE = [[-0.8, 0.35], [-1, -0.5], [-0.62, -1.2], [0, -1.55], [0.62, -1.2], [1, -0.5], [0.8, 0.35]];
-    var CUT = [[0.38, 0.22, -0.9], 0.8, 0.6];
+    var CUT = [[-0.38, 0.22, -0.9], 0.8, 0.6];
+
+    // the row in the data center; the VM runs in the second 2U server of the rack in the middle
+    var ROW = [
+      "fiber switch patch switch patch switch patch switch patch blank wall wall srv srv blank big2 ups3",
+      "fiber switch patch blank srv srv srv srv srv srv srv srv srv srv blank big2 ups3",
+      MIXED,
+      "fiber switch patch blank disk4 disk4 disk4 disk4",
+      "fiber switch patch blank big2 big2 big2 big2 big2 kvm big2 ups3"
+    ].map(function (spec, i) { return rack(spec, (i - 2) * 0.9, -0.45, i === 2 ? [] : [1, 4, 8]); });
+    var HOST = ROW[2].units[9];
+    HOST.hl = true;
+    // tiles with holes let cold air up in front of the racks; the two power runs pass below the floor, copper and fibre above the racks
+    var POWER = [[[-2.7, -1.2, -0.68], [2.7, -1.2, -0.68]], [[-2.7, -1.2, 0.82], [2.7, -1.2, 0.82]]];
+    ROW.forEach(function (r) {
+      POWER.push(cable([[r.x - 0.305, -1.2, -0.68], [r.x - 0.305, -1.2, 0.43], [r.x - 0.305, -1, 0.43]], 0.06), cable([[r.x + 0.305, -1.2, 0.82], [r.x + 0.305, -1.2, 0.43], [r.x + 0.305, -1, 0.43]], 0.06));
+    });
+    var COPPER = rep(20, function (i) {
+      var x = ROW[i >> 2].x - 0.03 + (i % 4) * 0.02;
+      return cable([[-2.7, 1.2, 0.24 + i * 0.016], [x, 1.2, 0.24 + i * 0.016], [x, 1.2, 0.39]], 0.06);
+    });
+    // paint order (highest first), colour, opacity, line width, lines
+    var ROOM = [
+      [340, INK, 0.22, 1, [quad(-2.7, -1.35, 2.7, 1.35, 1).map(function (p) { return [p[0], -1.3, p[2]]; })]],
+      [330, INK, 0.2, 1, rep(91, function (i) { var x = -2.7 + (i % 13) * 0.45, z = -1.35 + Math.floor(i / 13) * 0.45; return [[x, -1.3, z], [x, -1, z]]; })],
+      [320, RED, 0.75, 2, POWER],
+      [310, INK, 0.3, 1, rep(13, function (i) { return [[-2.7 + i * 0.45, -1, -1.35], [-2.7 + i * 0.45, -1, 1.35]]; }).concat(rep(7, function (i) { return [[-2.7, -1, -1.35 + i * 0.45], [2.7, -1, -1.35 + i * 0.45]]; }))],
+      [300, INK, 0.35, 1, rep(60, function (i) { var x = -2.25 + (i % 10) * 0.45, z = -0.84 + Math.floor(i / 10) * 0.066; return [[x + 0.07, -1, z], [x + 0.38, -1, z]]; })],
+      [14, INK, 0.5, 1, rep(4, function (i) { var z = i > 1 ? 0.58 : 0.2, y = i % 2 ? 1.23 : 1.16; return [[-2.7, y, z], [2.3, y, z]]; }).concat(rep(34, function (i) { return [[-2.65 + i * 0.15, 1.16, 0.2], [-2.65 + i * 0.15, 1.16, 0.58]]; }))],
+      [13, BLUE, 0.6, 1.3, COPPER],
+      [12, INK, 0.45, 1, rep(4, function (i) { var z = i > 1 ? -0.27 : -0.43, y = i % 2 ? 1.33 : 1.2; return [[-2.7, y, z], [2.3, y, z]]; }).concat(rep(17, function (i) { var x = -2.65 + i * 0.3; return [[x, 1.33, -0.43], [x, 1.2, -0.43], [x, 1.2, -0.27], [x, 1.33, -0.27]]; }))]
+    ].concat([1, 4, 8].map(function (j, k) {
+      return [11, FIBER[j], 0.7, 1.2, [0, 1, 3, 4].map(function (i) { return [[-2.7, 1.23 + k * 0.012, -0.38 + i * 0.012], [ROW[i].x - 0.36, 1.23 + k * 0.012, -0.38 + i * 0.012], [ROW[i].x - 0.31 + k * 0.011, 1.24, -0.35]]; })];
+    }));
+
+    // from the FRITZ!Box up into the fibre duct, along the row and down into the ports of the rack in the middle
+    var WAY = cable([[-4.3, 0.12, 0.3], [-3.5, 0.05, 0.1], [-2.9, 0.5, -0.35], [-2.75, 1.25, -0.35], [-0.31, 1.25, -0.35]], 0.5);
+    var labStrands = bundle(function (s) { return along(WAY, s); }, 12, 44, 5, function (s) {
+      return 0.03 + 0.1 * Math.pow(Math.sin(clamp(s * 2.2, 0, 1) * Math.PI), 2);
+    });
+    labStrands.forEach(function (st, j) {
+      var drop = RACK.flow[j].runs[0]();
+      rep(12, function (n) { var p = along(drop, n / 11); st.pts.push([p[0], p[1], p[2] - 0.45, 0, 0]); });
+    });
 
     var labS = 0;
     var labModel = {
       yaw: 0, pitch: 0, min: -0.2, max: 0.8, zoom: 0.5, still: true,
       draw: function (g, t) {
-        var c = g.c, P = g.P, cam = labModel.cam, L = [], size = g.size(), wide = size[0] > 860;
-        var i, n, base = Math.min(3, Math.floor(labU)), goal = base + ramp(labU - base, 0.18, 0.82);
-        labS = reduce ? goal : labS + (goal - labS) * 0.12;
+        var P = g.P, cam = labModel.cam, pen = painter(g), size = g.size(), wide = size[0] > 860, last = CAMS.length - 2;
+        var i, n, base = Math.min(last, Math.floor(labU)), goal = base + ramp(labU - base, 0.18, 0.82);
+        labS = reduce ? goal : labS + (goal - labS) * (1 - Math.pow(0.88, g.dt));
         cam.keep = Math.abs(goal - labS) > 0.02 ? 0.92 : 1;
         if (reduce) cam.keep = labS === labModel.was ? 1 : 0;
         labModel.was = labS;
-        var S = labS, a = CAMS[Math.min(3, Math.floor(S))], b = CAMS[Math.min(3, Math.floor(S)) + 1], f = S - Math.min(3, Math.floor(S));
+        var S = labS, at = Math.min(last, Math.floor(S)), a = CAMS[at], b = CAMS[at + 1], f = S - at;
         function mixCam(k) { return a[k] + (b[k] - a[k]) * f; }
         cam.x = mixCam(0); cam.y = mixCam(1); cam.z = mixCam(2);
         cam.yaw = mixCam(3) + Math.sin(t * 0.35) * 0.05;
         cam.pitch = mixCam(4);
         cam.cx = wide ? 0.66 : 0.5;
         cam.cy = wide ? 0.54 : 0.55;
-        labModel.zoom = mixCam(5) * (wide ? 1 : 0.94);
-
-        // everything solid goes into L and is painted back to front; bias pulls details in front of their surface
-        function face(pts, rgb, al, fill, bias, lw) {
-          if (al < 0.02) return;
-          var z = 0, q = pts.map(function (p) { var s = P(p[0], p[1], p[2]); z += s[2]; return s; });
-          if (q.some(function (s) { return s[2] < -3.2; })) return;
-          L.push({ q: q, z: z / q.length - (bias || 0), rgb: rgb, al: al, fill: fill, lw: lw || 1 });
-        }
-        function front(q) { return (q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]) < 0; }
-        function solid(v, rgb, al, fill) {
-          FACES.forEach(function (ix) {
-            var pts = ix.map(function (k) { return v[k]; });
-            if (front(pts.map(function (p) { return P(p[0], p[1], p[2]); }))) face(pts, rgb, al, fill, 0, 1);
-          });
-        }
-        function box(x0, x1, y0, y1, z0, z1, rgb, al, fill) {
-          var v = [];
-          for (var k = 0; k < 8; k++) v.push([k & 1 ? x1 : x0, k & 2 ? y1 : y0, k & 4 ? z1 : z0]);
-          solid(v, rgb, al, fill);
-        }
-        function lamp(p, r, rgb, al, bias) { var s = P(p[0], p[1], p[2]); L.push({ lamp: s, r: r, z: s[2] - (bias || 0), rgb: rgb, al: al }); }
-        // type printed onto a surface: o = start of the baseline, u = reading direction, v = up, h = size
-        function print(txt, o, u, v, h, rgb, al, align, bias) {
-          if (al < 0.02) return;
-          var s = P(o[0], o[1], o[2]), x = P(o[0] + u[0] * h, o[1] + u[1] * h, o[2] + u[2] * h), y = P(o[0] + v[0] * h, o[1] + v[1] * h, o[2] + v[2] * h);
-          if (s[2] < -3.2 || (x[0] - s[0]) * (y[1] - s[1]) - (x[1] - s[1]) * (y[0] - s[0]) > 0) return;
-          L.push({ txt: txt, m: [(x[0] - s[0]) / 100, (x[1] - s[1]) / 100, (s[0] - y[0]) / 100, (s[1] - y[1]) / 100, s[0], s[1]], z: s[2] - (bias || 0.2), rgb: rgb, al: al, align: align || "left" });
-        }
+        labModel.zoom = mixCam(size[0] > size[1] ? 5 : 6);
 
         // 1: the FRITZ!Box, a flat wedge
-        var home = 1 - ramp(S, 0.6, 0.95), fibre = 1 - ramp(S, 1.2, 1.45);
+        var home = 1 - ramp(S, 0.6, 0.95), fibre = 1 - ramp(S, 2.2, 2.45);
         if (home > 0.02) {
           var v = [], top = function (x, d) { return [-5 + x * 0.8, 0.1 + d * 0.24 + 0.002, -0.5 + d]; };
           for (i = 0; i < 8; i++) v.push([i & 1 ? -4.2 : -5.8, i & 2 ? (i & 4 ? 0.34 : 0.1) : 0, i & 4 ? 0.5 : -0.5]);
-          solid(v, INK, home * 0.9, "0,0,0");
-          face([top(-0.94, 0.3), top(0.94, 0.3), top(0.94, 0.94), top(-0.94, 0.94)], RED, home * 0.9, "40,8,8", 0.3);
-          for (i = 0; i < 9; i++) face([top(-0.84 + i * 0.21, 0.72), top(-0.84 + i * 0.21, 0.88)], RED, home * 0.6, null, 0.4, 2);
-          print("FRITZ!Box", top(-0.84, 0.42), [1, 0, 0], [0, 0.233, 0.972], 0.185, INK, home, "left", 0.5);
+          pen.solid(v, INK, home * 0.9, "0,0,0");
+          var lid = pen.face([top(-0.94, 0.3), top(0.94, 0.3), top(0.94, 0.94), top(-0.94, 0.94)], RED, home * 0.9, "40,8,8", 0.3);
+          pen.lines(rep(9, function (i) { return [top(-0.84 + i * 0.21, 0.72), top(-0.84 + i * 0.21, 0.88)]; }), null, RED, home * 0.6, 2, 0, lid);
+          pen.print("FRITZ!Box", top(-0.84, 0.42), [1, 0, 0], [0, 0.233, 0.972], 0.185, INK, home, "left", 0.5);
           for (i = 0; i < 5; i++) {
             var on = i === 0 || Math.sin(t * (2 + i * 1.7) + i) > -0.1;
-            lamp(top(-0.8 + i * 0.4, 0.14), on ? 9 : 4, i === 4 ? RED : GREEN, home * (on ? 1 : 0.3), 0.5);
+            pen.lamp(top(-0.8 + i * 0.4, 0.14), on ? 9 : 4, i === 4 ? RED : GREEN, home * (on ? 1 : 0.3), 0.5);
           }
           for (i = 0; i < 4; i++) {
             var rr = (t * 0.22 + i / 4) % 1, ring = [];
             for (n = 0; n < 48; n++) ring.push([-5 + Math.cos(n * 0.1309) * (0.8 + rr * 0.9), 0.3 + rr * 0.4, Math.sin(n * 0.1309) * (0.8 + rr * 0.9)]);
-            face(ring, RED, home * Math.sin(rr * Math.PI) * 0.6, null, -1);
+            pen.face(ring, RED, home * Math.sin(rr * Math.PI) * 0.6, null, -1);
           }
         }
 
-        // 2: rack row in AS9136
-        var dc = ramp(S, 0.3, 0.75), far = 1 - ramp(S, 1.45, 1.95) * 0.86, out = ramp(S, 1.3, 1.7);
-        if (dc > 0.02 && far > 0.02) {
-          for (i = 0; i < 10; i++) {
-            face([[-3 + i * 0.667, -1, -2.6], [-3 + i * 0.667, -1, 1.2]], INK, 0.13 * dc * far, null, -3);
-            if (i < 7) face([[-3, -1, -2.6 + i * 0.633], [3, -1, -2.6 + i * 0.633]], INK, 0.13 * dc * far, null, -3);
-          }
-          for (i = 0; i < 5; i++) {
-            var x = (i - 2) * 0.82, rise = ramp(S, 0.35 + i * 0.07, 0.7 + i * 0.07), al = rise * far, y0 = -1 - (1 - rise) * 0.8;
-            box(x - 0.37, x + 0.37, y0, y0 + 2, -0.45, 0.45, INK, al * 0.75, "0,0,0");
-            for (n = 0; n < 10; n++) {
-              var uy = y0 + 0.1 + n * 0.184;
-              if (i === 2 && n === 4 && out > 0) continue;
-              face([[x - 0.32, uy, -0.45], [x + 0.32, uy, -0.45], [x + 0.32, uy + 0.14, -0.45], [x - 0.32, uy + 0.14, -0.45]], INK, al * 0.34, null, 0.5);
-              var led = Math.sin(t * (1.5 + (i * 3 + n * 5) % 7) + i * 2 + n) > 0;
-              lamp([x + 0.26, uy + 0.07, -0.45], led ? 6 : 3, FIBER[(i * 5 + n) % 5], al * (led ? 0.9 : 0.3), 0.6);
-              face([[x - 0.27, uy + 0.07, -0.45], [x + 0.02 + 0.1 * Math.sin(i * 7 + n * 3), uy + 0.07, -0.45]], INK, al * 0.22, null, 0.55, 2);
+        // 2 and 3: the row in AS9136 from the front, then the rack in the middle from behind
+        var dc = ramp(S, 0.3, 0.75), far = 1 - ramp(S, 2.45, 2.95) * 0.86, eye = g.eye();
+        if (dc > 0.02) {
+          ROOM.forEach(function (k) { pen.shift = k[0]; pen.lines(k[4], null, k[1], k[2] * dc * far * far, k[3]); });
+          pen.shift = 10;
+          rep(5, function (k) { pen.lamp(along(COPPER[k * 4 + 1], (t * 0.16 + k * 0.23) % 1), 10, BLUE, dc * far * far); });
+          pen.shift = 315;
+          rep(4, function (k) { pen.lamp(along(POWER[k % 2], (t * 0.12 + k * 0.29) % 1), 12, RED, dc * far * far); });
+          // the neighbours make room while the camera passes on their side
+          var aside = 1 - ramp(S, 1.12, 1.35) + ramp(S, 2.75, 3), dim = 1 - 0.55 * (ramp(S, 1.3, 1.7) - ramp(S, 2.4, 2.8));
+          ROW.slice().sort(function (m, n) { return Math.abs(n.x - eye[0]) - Math.abs(m.x - eye[0]); }).forEach(function (r, k) {
+            var i = ROW.indexOf(r);
+            r.al = far * (i > 2 ? aside * 0.8 : i < 2 ? dim * 0.8 : 1);
+            r.wired = ramp(S, 0.8, 1);
+            r.units.forEach(function (m, n) {
+              m.e = ramp(S, 0.3 + i * 0.05 + n * 0.015, 0.55 + i * 0.05 + n * 0.015);
+              m.dz = (m.e - 1) * 0.8;
+            });
+            if (i === 2 && S > 2) {
+              HOST.dz = -ramp(S, 2.3, 2.7) * 0.74;
+              HOST.e = Math.max(far, 0.3 * (1 - ramp(S, 3.3, 3.7))) / far;
             }
-          }
-          if (out > 0) box(-0.32, 0.32, -0.164, -0.024, -0.45 - out * 0.95, 0.3, INK, Math.max(far, 0.3 * (1 - ramp(S, 2.3, 2.7))), "0,0,0");
-          print("AS9136", [0.12, 1.1, -0.45], [1, 0, 0], [0, 1, 0], 0.66, INK, ramp(S, 0.72, 0.96) * (1 - ramp(S, 1.35, 1.7)), "center");
+            pen.shift = 100 - k * 20;
+            if (r.al > 0.02) cabinet(pen, g, t, r);
+          });
+          pen.shift = 0;
+          pen.print("AS9136", [0.1, 1.42, -0.45], [1, 0, 0], [0, 1, 0], 0.62, INK, ramp(S, 0.72, 0.96) * (1 - ramp(S, 1.15, 1.4)), "center");
         }
 
-        // 3: the VM as a stack of services
-        var dash = ramp(S, 3.45, 3.95), focus = Math.round(S);
+        // 4: the VM as a stack of services
+        var dash = ramp(S, 4.45, 4.95), focus = Math.round(S);
         STACK.forEach(function (s, k) {
-          var e = ramp(S, 1.5 + k * 0.07, 1.78 + k * 0.07);
+          var e = ramp(S, 2.5 + k * 0.07, 2.78 + k * 0.07);
           if (e < 0.02) return;
           var w = 0.25 + e * 0.4, d = 0.42 * e, y = -0.1 + (s.y + 0.1) * e, lit = focus >= s.from && focus <= s.to && e > 0.9;
-          s.on = (s.on || 0) + ((lit ? 1 : 0) - (s.on || 0)) * (reduce ? 1 : 0.1);
-          var z0 = VM[2] - d, z1 = VM[2] + d, edge = 0.42 + s.on * 0.58;
-          box(-w, w, y, y + s.h, z0, z1, s.on > 0.5 ? s.rgb : INK, e * edge, "0,0,0");
-          print(s.name, [-w + 0.07, y + s.h * 0.5 - 0.032, z0], [1, 0, 0], [0, 1, 0], 0.089, INK, e * (0.6 + s.on * 0.4), "left", 0.5);
+          s.on = (s.on || 0) + ((lit ? 1 : 0) - (s.on || 0)) * (reduce ? 1 : 1 - Math.pow(0.9, g.dt));
+          // it comes out of the server and unfolds in front of it
+          var zc = VM[2] + (1 - e) * 1.1, z0 = zc - d, z1 = zc + d, edge = 0.42 + s.on * 0.58;
+          pen.box(-w, w, y, y + s.h, z0, z1, s.on > 0.5 ? s.rgb : INK, e * edge, "0,0,0");
+          pen.print(s.name, [-w + 0.07, y + s.h * 0.5 - 0.032, z0], [1, 0, 0], [0, 1, 0], 0.089, INK, e * (0.6 + s.on * 0.4), "left", 0.5);
           var loop = [[-w, y + s.h, z0], [w, y + s.h, z0], [w, y + s.h, z1], [-w, y + s.h, z1], [-w, y + s.h, z0]];
-          lamp(along(loop, (t * 0.16 + k * 0.23) % 1), 10, s.rgb, e * 0.9, 0.5);
-          lamp([w - 0.08, y + s.h * 0.5, z0], 8, s.rgb, e * (0.5 + 0.5 * Math.sin(t * 2.2 + k)), 0.5);
+          pen.lamp(along(loop, (t * 0.16 + k * 0.23) % 1), 10, s.rgb, e * 0.9, 0.5);
+          pen.lamp([w - 0.08, y + s.h * 0.5, z0], 8, s.rgb, e * (0.5 + 0.5 * Math.sin(t * 2.2 + k)), 0.5);
         });
 
-        // 4: two layers of scales close around the VM and open again for the dashboard
-        var close = ramp(S, 2.25, 2.95), openUp = ramp(S, 3.1, 3.7);
+        // 5: two layers of scales close around the VM and open again for the dashboard
+        var close = ramp(S, 3.25, 3.95), openUp = ramp(S, 4.1, 4.7);
         if (close > 0.01 && openUp < 0.99) scales.forEach(function (s) {
           var k = ramp(close * 1.7 - s.late - (1 - s.layer) * 0.12, 0, 0.75);
           if (k < 0.02) return;
@@ -1614,103 +2086,65 @@
             return [0, 1, 2].map(function (d) { return VM[d] + nrm[d] * lift + side[d] * q[0] * s.w + up[d] * q[1] * s.R * 0.32; });
           });
           // a request hits the outer layer and runs across the scales as a wave
-          var hit = Math.acos(clamp(nrm[0] * -0.5 + nrm[1] * 0.35 + nrm[2] * -0.79, -1, 1)), wave = 1 - Math.abs(hit - (t * 0.9 - (1 - s.layer) * 0.25) % 4.2) / 0.32;
+          var hit = Math.acos(clamp(nrm[0] * 0.5 + nrm[1] * 0.35 + nrm[2] * -0.79, -1, 1)), wave = 1 - Math.abs(hit - (t * 0.9 - (1 - s.layer) * 0.25) % 4.2) / 0.32;
           var glare = Math.max(0, wave), al = k * (1 - openUp);
           var rgb = s.rgb.split(",").map(function (n) { return Math.round(n * (0.1 + glare * 0.55)); }).join(",");
           var mid = P(VM[0] + nrm[0] * R, VM[1] + nrm[1] * R, VM[2] + nrm[2] * R), near = mid[2] < P(VM[0], VM[1], VM[2])[2];
-          face(pts, s.rgb, al * (near ? 0.6 + glare * 0.4 : 0.35), rgb, 0, 1 + glare);
-          if (L.length) L[L.length - 1].fa = al * 0.94;
+          pen.face(pts, s.rgb, al * (near ? 0.6 + glare * 0.4 : 0.35), rgb, 0, 1 + glare).fa = al * 0.94;
         });
 
-        // 5: dashboard
+        // 6: dashboard
         if (dash > 0.02) {
           var zb = VM[2], y1 = 0.68, H1 = 1.22 * dash, X = 1.14;
-          face([[-X, y1, zb], [X, y1, zb], [X, y1 + H1, zb], [-X, y1 + H1, zb]], INK, dash * 0.8, "0,0,0", -0.05);
-          print("FRITZ!Box", [-X + 0.08, y1 + H1 - 0.13, zb], [1, 0, 0], [0, 1, 0], 0.085, INK, dash, "left", 0.4);
+          pen.face([[-X, y1, zb], [X, y1, zb], [X, y1 + H1, zb], [-X, y1 + H1, zb]], INK, dash * 0.8, "0,0,0", -0.05);
+          pen.print("FRITZ!Box", [-X + 0.08, y1 + H1 - 0.13, zb], [1, 0, 0], [0, 1, 0], 0.085, INK, dash, "left", 0.4);
           var wave = function (q, o) { return 0.5 + 0.22 * Math.sin(q * 6 + t * 0.9 + o) + 0.13 * Math.sin(q * 15 + t * 1.5 + o * 2) + 0.07 * Math.sin(q * 37 + t * 2.3 + o); };
           var panel = function (xa, xb, ya, yb, z) {
-            face([[xa, y1 + ya * dash, z], [xb, y1 + ya * dash, z], [xb, y1 + yb * dash, z], [xa, y1 + yb * dash, z]], INK, dash * 0.4, "0,0,0", 0.05);
+            pen.face([[xa, y1 + ya * dash, z], [xb, y1 + ya * dash, z], [xb, y1 + yb * dash, z], [xa, y1 + yb * dash, z]], INK, dash * 0.4, "0,0,0", 0.05);
           };
           var zp = zb - 0.06 * dash;
           panel(-1.06, 1.06, 0.5, 1.02, zp);
           panel(-1.06, 0.2, 0.08, 0.43, zp);
           panel(0.27, 1.06, 0.08, 0.43, zp);
-          for (n = 1; n < 4; n++) face([[-1.06, y1 + (0.5 + n * 0.13) * dash, zp], [1.06, y1 + (0.5 + n * 0.13) * dash, zp]], INK, dash * 0.14, null, 0.1);
+          for (n = 1; n < 4; n++) pen.face([[-1.06, y1 + (0.5 + n * 0.13) * dash, zp], [1.06, y1 + (0.5 + n * 0.13) * dash, zp]], INK, dash * 0.14, null, 0.1);
           [[ORANGE, 2.4, 0.3], [YELLOW, 0, 0.44]].forEach(function (s, k) {
-            var pts = [], z = zp - 0.02 - k * 0.03, m = Math.round(64 * ramp(S, 3.6, 4));
+            var pts = [], z = zp - 0.02 - k * 0.03, m = Math.round(64 * ramp(S, 4.6, 5));
             for (n = 0; n <= m; n++) pts.push([-1.04 + n / 64 * 2.08, y1 + (0.52 + wave(n / 64, s[1]) * s[2]) * dash, z]);
             if (m < 2) return;
-            var area = pts.concat([[pts[m][0], y1 + 0.51 * dash, z], [-1.04, y1 + 0.51 * dash, z]]);
-            face(area, null, dash, s[0], 0.3 + k * 0.1);
-            L[L.length - 1].fa = 0.13;
-            face(pts, s[0], dash, null, 0.35 + k * 0.1, 2);
-            L[L.length - 1].open = true;
-            lamp(pts[m], 14, s[0], dash, 0.5 + k * 0.1);
+            pen.face(pts.concat([[pts[m][0], y1 + 0.51 * dash, z], [-1.04, y1 + 0.51 * dash, z]]), null, dash, s[0], 0.3 + k * 0.1).fa = 0.13;
+            pen.face(pts, s[0], dash, null, 0.35 + k * 0.1, 2).open = true;
+            pen.lamp(pts[m], 14, s[0], dash, 0.5 + k * 0.1);
           });
           for (n = 0; n < 16; n++) {
             var bx = -1.02 + n * 0.0755, bh = 0.06 + 0.24 * wave(n * 0.31, 5);
-            face([[bx, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + (0.1 + bh) * dash, zp - 0.04], [bx, y1 + (0.1 + bh) * dash, zp - 0.04]], GREEN, dash * 0.9, GREEN, 0.3);
-            L[L.length - 1].fa = 0.35 * dash;
+            pen.face([[bx, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + (0.1 + bh) * dash, zp - 0.04], [bx, y1 + (0.1 + bh) * dash, zp - 0.04]], GREEN, dash * 0.9, GREEN, 0.3).fa = 0.35 * dash;
           }
           [[1, INK, 0.2, 5], [clamp(wave(0.4, 1), 0.1, 0.95), VIOLET, 1, 5]].forEach(function (s, k) {
             var arc = [];
             for (n = 0; n <= 24; n++) { var an = Math.PI * (1 - n / 24 * s[0]); arc.push([0.665 + Math.cos(an) * 0.24, y1 + (0.13 + Math.sin(an) * 0.24) * dash, zp - 0.04]); }
-            face(arc, s[1], dash * s[2], null, 0.3 + k * 0.05, s[3]);
-            L[L.length - 1].open = true;
+            pen.face(arc, s[1], dash * s[2], null, 0.3 + k * 0.05, s[3]).open = true;
           });
           for (n = 0; n < 7; n++) {
             var up = (t * 0.45 + n / 7) % 1;
-            lamp([-0.36 + n * 0.12, 0.3 + up * 0.42, zb - 0.2], 8, n % 2 ? YELLOW : ORANGE, dash * Math.sin(up * Math.PI), 0.6);
+            pen.lamp([-0.36 + n * 0.12, 0.3 + up * 0.42, zb - 0.2], 8, n % 2 ? YELLOW : ORANGE, dash * Math.sin(up * Math.PI), 0.6);
           }
         }
 
-        if (fibre > 0.02 && S < 0.5) drawBundle(g, labStrands, t, [0, 1, 0], [0.5, 0, 0.86], 1, fibre);
-        L.sort(function (m, n) { return n.z - m.z; });
-        L.forEach(function (o) {
-          if (o.lamp) { g.light(o.lamp, o.r, o.rgb, o.al); return; }
-          if (o.txt) {
-            c.save();
-            c.transform.apply(c, o.m);
-            c.font = "800 expanded 100px Archivo, sans-serif";
-            c.textAlign = o.align;
-            c.fillStyle = "rgba(" + o.rgb + "," + o.al.toFixed(3) + ")";
-            c.fillText(o.txt, 0, 0);
-            c.restore();
-            return;
-          }
-          c.beginPath();
-          o.q.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
-          if (o.q.length > 2 && !o.open) c.closePath();
-          if (o.fill) { c.fillStyle = "rgba(" + o.fill + "," + (o.fa === undefined ? Math.min(1, o.al * 3) : o.fa).toFixed(3) + ")"; c.fill(); }
-          if (o.rgb) { c.strokeStyle = "rgba(" + o.rgb + "," + Math.min(1, o.al).toFixed(3) + ")"; c.lineWidth = o.lw; c.stroke(); }
-        });
-        c.lineWidth = 1;
-        if (fibre > 0.02 && S >= 0.5) drawBundle(g, labStrands, t, [0, 1, 0], [0.5, 0, 0.86], 1, fibre, 0, wide ? Math.round(ramp(S, 0.6, 1) * 15) : 0);
+        // the fibre passes in front of the racks unless the camera is behind them
+        var over = S >= 0.5 && eye[2] < -0.45;
+        function drawFibre() {
+          if (fibre > 0.02) drawBundle(g, labStrands, t, [0, 1, 0], [0.5, 0, 0.86], 1, fibre * 1.6, 0, Math.round(ramp(S, 0.6, 1) * (wide ? 24 : 8) + (wide ? 0 : ramp(S, 1.2, 1.6) * 16)));
+        }
+        if (!over) drawFibre();
+        pen.flush();
+        if (over) drawFibre();
       }
     };
 
     if (rackCv.getContext) {
       orbit($("#fibers"), heroModel);
       orbit($("#lab"), labModel);
-      orbit(rackCv, {
-        yaw: -0.55, pitch: 0.2, min: -0.7, max: 0.9, zoom: 0.36, draw: drawRack,
-        hover: function (x, y) {
-          var h = hitUnit(x, y);
-          units.forEach(function (s, i) { s.hl = i === h; });
-          return h >= 0;
-        },
-        tap: function (x, y) {
-          var h = hitUnit(x, y);
-          if (h >= 0) units[h].out = units[h].out ? 0 : 1;
-        },
-        key: function (e) {
-          if (e.key === "Escape") { units.forEach(function (s) { s.out = 0; }); return true; }
-          if (e.key !== "Enter" && e.key !== " ") return false;
-          units.forEach(function (s, i) { s.out = i === rackNext ? 1 : 0; });
-          rackNext = (rackNext + 1) % units.length;
-          return true;
-        }
-      });
+      orbit(rackCv, rackModel);
       orbit($("#plat"), { yaw: 0.5, pitch: 0.6, min: 0.12, max: 1.35, zoom: 0.4, draw: drawPlatform });
       orbit($("#mind"), {
         yaw: 0.3, pitch: 0.85, min: -0.5, max: 1.2, zoom: 0.33, draw: drawMind,
@@ -1858,15 +2292,15 @@
     var ARIA = {
       de: {
         nav: "Hauptnavigation", lang: "Auf Englisch umschalten",
-        lab: "3D-Animation: Eine Glasfaser führt von der FRITZ!Box in ein Rack im Netz AS9136. Dort öffnet sich eine VM mit Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus und Grafana, geschützt durch zwei Schichten aus Schuppen. Am Ende steht ein Dashboard. Ziehen oder Pfeiltasten zum Drehen.",
-        rack: "3D-Modell eines Server-Racks. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste zieht den nächsten Server heraus.",
+        lab: "3D-Animation: Eine Glasfaser führt von der FRITZ!Box in eine Rack-Reihe im Netz AS9136. Von hinten sieht man Netzwerk- und Stromkabel. Dann öffnet sich eine VM mit Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus und Grafana, geschützt durch zwei Schichten aus Schuppen. Am Ende steht ein Dashboard. Ziehen oder Pfeiltasten zum Drehen.",
+        rack: "3D-Modell eines Server-Racks mit Glasfaser-Panel, Switch, Patchpanel, Firewall, Servern, Konsole, Storage und USV. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste zieht das nächste Gerät heraus.",
         plat: "3D-Modell der schrumpfenden Plattform aus Don't Get Pushed Off. Ziehen oder Pfeiltasten zum Drehen.",
         mind: "3D-Modell der Mindmap zu Cyber-Angriffen mit den Zweigen Phishing, Ransomware und DDoS. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste wählt den nächsten Zweig."
       },
       en: {
         nav: "Main navigation", lang: "Switch to German",
-        lab: "3D animation: a fibre leads from the FRITZ!Box to a rack in the network AS9136. A VM with Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus and Grafana opens up there, protected by two layers of scales. It ends with a dashboard. Drag or use the arrow keys to rotate.",
-        rack: "3D model of a server rack. Drag or use the arrow keys to rotate; Enter pulls out the next server.",
+        lab: "3D animation: a fiber leads from the FRITZ!Box to a row of racks in the network AS9136. From behind you see the network and power cables. Then a VM with Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus and Grafana opens up, protected by two layers of scales. It ends with a dashboard. Drag or use the arrow keys to rotate.",
+        rack: "3D model of a server rack with fiber panel, switch, patch panel, firewall, servers, console, storage and UPS. Drag or use the arrow keys to rotate; Enter pulls out the next component.",
         plat: "3D model of the shrinking platform from Don't Get Pushed Off. Drag or use the arrow keys to rotate.",
         mind: "3D model of the mind map on cyber attacks with the branches phishing, ransomware and DDoS. Drag or use the arrow keys to rotate; Enter selects the next branch."
       }
@@ -1886,6 +2320,7 @@
       lang = l;
       root.setAttribute("lang", l);
       i18n.forEach(function (el) { el.textContent = el.getAttribute("data-" + l); });
+      tellRack();
       splitWords(say);
       splitName();
       navEl.setAttribute("aria-label", ARIA[l].nav);
