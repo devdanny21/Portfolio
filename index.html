@@ -37,7 +37,7 @@
     overflow-x: hidden;
   }
   ::selection { background: var(--ink); color: var(--bg); }
-  .wrap { width: min(1040px, 100% - 2 * max(20px, env(safe-area-inset-left, 0px))); margin-inline: auto; }
+  .wrap { width: min(1160px, 100% - 2 * max(20px, env(safe-area-inset-left, 0px))); margin-inline: auto; }
   a { color: inherit; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .25s, color .25s; }
   a:hover { text-decoration-color: var(--ink); }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
@@ -61,8 +61,10 @@
 
   .hero { position: relative; height: 210vh; height: 210svh; }
   .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; align-content: end; padding-bottom: 13vh; }
+  .stage > .wrap { position: relative; }
+  .fibers { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
   .name {
-    margin: 0;
+    margin: 0 0 0 -.065em;
     font-weight: 800;
     font-size: clamp(2.75rem, 17vw, 11rem);
     line-height: .92;
@@ -96,7 +98,7 @@
   .ulink { text-decoration: none; font-weight: 500; padding-bottom: 2px; background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 1px no-repeat; transition: background-size .4s var(--ease); }
   .ulink:hover { background-size: 0 1px; background-position: right bottom; }
 
-  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px 72px; align-items: center; padding-block: 6vh 12vh; }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 40px 72px; align-items: center; padding-block: 6vh 12vh; }
   .facts { margin: 0; }
   .facts div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 2px 24px; padding-block: 16px; border-top: 1px solid var(--line); }
   .facts div:last-child { border-bottom: 1px solid var(--line); }
@@ -119,7 +121,7 @@
     font-stretch: calc(62% + var(--s, 1) * 63%);
     opacity: calc(.12 + var(--s, 1) * .88);
   }
-  main { scroll-margin-top: 64px; overflow-x: clip; }
+  main { scroll-margin-top: 64px; overflow-x: clip; container-type: inline-size; }
   .sub { font-weight: 600; font-size: 15px; color: var(--muted); margin: 0 0 8px; }
 
   .js-anim .rv, .js-anim .rv-zoom { transition: opacity .8s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0ms); }
@@ -127,13 +129,38 @@
   .js-anim .rv-zoom { opacity: 0; transform: perspective(900px) translateZ(-140px) rotateY(-14deg); }
   .js-anim .rv.in, .js-anim .rv-zoom.in { opacity: 1; transform: none; }
 
-  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 32px 72px; align-items: center; padding-block: 8px 48px; }
-  .feature.flip { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 32px 72px; align-items: center; padding-block: 8px 48px; }
+  .feature.flip { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); }
   .feature.flip > .model-box { order: -1; }
   .feature h3 { font-weight: 700; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 16px; }
   .feature p { margin: 0; color: var(--muted); max-width: 56ch; }
   .feature .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 28px; }
   .feature .ulink { display: inline-block; margin-top: 28px; }
+
+  .lab { scroll-margin-top: 96px; padding-top: 8px; }
+  .lab-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 24px 72px; align-items: start; }
+  .lab-head h3 { grid-column: 1 / -1; margin: 0; font-weight: 700; font-size: clamp(2.1rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -.03em; }
+  .lab-head p { margin: 0; color: var(--muted); max-width: 56ch; }
+  .lab-head .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; padding-top: 4px; }
+  .lab-track { display: grid; margin-inline: calc(50% - 50cqw); margin-bottom: 8vh; }
+  .lab-stage, .lab-steps { grid-area: 1 / 1; }
+  .lab-stage { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; margin: 0; }
+  .lab-stage .model { height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .lab-stage figcaption { position: absolute; right: max(20px, 50cqw - 580px); bottom: 28px; font-size: 14px; color: var(--muted); }
+  .lab-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .82) 24%, transparent 39%); pointer-events: none; }
+  .lab-steps { position: relative; z-index: 1; width: min(1160px, 100% - 40px); margin: 0 auto; padding: 0; list-style: none; pointer-events: none; }
+  .lab-steps > li { display: grid; align-content: center; min-height: 115vh; min-height: 115svh; max-width: 370px; }
+  .js-anim .lab-steps > li { opacity: .2; transition: opacity .5s; }
+  .js-anim .lab-steps > li.on { opacity: 1; }
+  .lab-steps h4 { margin: 0 0 14px; font-weight: 700; font-size: clamp(1.75rem, 3.2vw, 2.6rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+  .lab-steps p { margin: 0; color: #B4B4B4; text-wrap: pretty; }
+  .key { margin: 22px 0 0; display: grid; gap: 14px; }
+  .key div { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; }
+  .key div::before { content: ""; width: 22px; height: 3px; margin-top: .75em; border-radius: 2px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+  .key dt { font-weight: 600; }
+  .key dd { grid-column: 2; margin: 0; color: #B4B4B4; font-size: 15px; }
+  .lab-steps .note { margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .lab + .feature { border-top: 1px solid var(--line); padding-top: 8vh; }
 
   .row { position: relative; isolation: isolate; display: block; margin-inline: -16px; padding: 26px 16px; border-radius: 12px; color: inherit; text-decoration: none; }
   .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(var(--ink), var(--ink)) left center / 0 100% no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 100% no-repeat; transition: background-size .7s var(--ease); }
@@ -165,26 +192,25 @@
 
   .tl { --when: 150px; --rail: calc(var(--when) + 20px + 12px); position: relative; perspective: 800px; }
   .tl::before { content: ""; position: absolute; top: 28px; bottom: 28px; left: calc(var(--rail) - 1px); width: 2px; background: var(--line); }
-  .tl-fill { position: absolute; top: 28px; left: calc(var(--rail) - 1px); width: 2px; height: 0; background: linear-gradient(to bottom, var(--ink), var(--ink) 70%, transparent); transition: height .2s linear; }
   .tl-item { display: grid; grid-template-columns: var(--when) 24px minmax(0, 1fr); column-gap: 20px; padding-block: 22px; }
-  .tl-item::before { display: none; }
+  .tl .tl-item::before { content: ""; position: absolute; z-index: 1; top: 36px; right: auto; left: calc(16px + var(--rail) - 1px); width: 2px; height: 100%; background: var(--c, var(--ink)); box-shadow: 0 0 10px var(--c, var(--ink)); transform: scaleY(var(--f, 0)); transform-origin: top; transition: none; }
+  .tl .tl-item:last-child::before { display: none; }
   .tl-when { color: var(--muted); font-size: 15px; padding-top: 1px; transition: color .3s; }
   .tl-item.on .tl-when { color: var(--ink); }
-  .tl-node { position: relative; z-index: 1; grid-column: 2; justify-self: center; margin-top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); transition: background-color .4s, border-color .4s, box-shadow .4s; }
-  .tl-node::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--ink); opacity: 0; }
-  .tl-item.on .tl-node { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 16px 3px rgba(255, 255, 255, .3); }
+  .tl-node { position: relative; z-index: 2; grid-column: 2; justify-self: center; margin-top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); transition: background-color .4s, border-color .4s, box-shadow .4s; }
+  .tl-node::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c, var(--ink)); opacity: 0; }
+  .tl-item.on .tl-node { background: var(--c, var(--ink)); border-color: var(--c, var(--ink)); box-shadow: 0 0 18px 2px var(--c, var(--ink)); }
   .tl-item.on .tl-node::after { animation: ring 1.4s ease-out 1; }
   .tl-body { grid-column: 3; transition: transform .5s var(--spring); }
   .tl-item:hover .tl-body { transform: translateX(8px); }
   .tl-body h3 { font-weight: 600; font-size: 1.2rem; line-height: 1.3; margin: 0 0 6px; letter-spacing: -.01em; }
   .tl-body p { margin: 0; color: var(--muted); max-width: 62ch; }
-  .tl-body .kw { margin: 12px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; }
+  .tl-body .kw { margin: 12px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 2px 20px; }
   .kw span { color: var(--muted); transition: color .3s; transition-delay: calc(var(--k, 0) * 55ms); }
-  .kw span + span::before { content: "\00b7"; margin: 0 .65em; color: var(--line); }
   .tl-item:hover .kw span { color: var(--ink); }
 
   .sk-group + .sk-group { margin-top: 56px; }
-  .sk-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .sk-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
   .sk { display: grid; gap: 20px; align-content: start; padding: 22px 20px 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 1.35; transition: background-color .3s, color .3s; }
   .sk:hover { background: var(--wash); color: var(--ink); }
   .sk small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
@@ -210,6 +236,9 @@
   .i-pi .lr { transform-origin: 0 100%; }
   .i-ol .ea, .i-ol .eb { transform-origin: 50% 100%; }
   .i-gl .fc { fill: currentColor; fill-opacity: 0; }
+  .i-pr .fl { transform-origin: 50% 100%; }
+  .i-ph .ll { transform-origin: 100% 100%; }
+  .i-ph .lr { transform-origin: 0 100%; }
   .i-ae { --t: 1.8s; }
   .i-ae .tr { opacity: .45; }
   .i-ae .lay { stroke-width: 4; }
@@ -245,6 +274,12 @@
   .go .i-pi .ll { animation-name: k-leafl; }
   .go .i-pi .lr { animation-name: k-leafr; }
   .go .i-gh .fin { animation-name: k-fin; }
+  .go .i-ph .ll { animation-name: k-leafl; }
+  .go .i-ph .lr { animation-name: k-leafr; }
+  .go .i-ph .ad { animation-name: k-sink; }
+  .go .i-pr .fl { animation-name: k-flame; animation-timing-function: ease-in-out; }
+  .go .i-ng .n { animation-name: k-draw; }
+  .go .i-pg .sc { animation-name: k-pop; }
   .go .i-gl .fc { animation-name: k-facet; }
   .go .i-rbx .g { animation-name: k-quarter; animation-timing-function: cubic-bezier(.5, -.3, .3, 1.4); }
   .go .i-ol .ea { animation-name: k-earl; }
@@ -281,6 +316,8 @@
   @keyframes k-pop { 0%, 75%, 100% { transform: none; } 15% { transform: scale(.3); } 40% { transform: scale(1.2); } 60% { transform: scale(.95); } }
   @keyframes k-leafl { 0%, 100% { transform: none; } 30% { transform: rotate(16deg); } 60% { transform: rotate(-8deg); } }
   @keyframes k-leafr { 0%, 100% { transform: none; } 30% { transform: rotate(-16deg); } 60% { transform: rotate(8deg); } }
+  @keyframes k-sink { 0%, 100% { transform: none; opacity: 1; } 55% { transform: translate(var(--tx), var(--ty)) scale(.2); opacity: 1; } 60%, 80% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } 81% { transform: none; opacity: 0; } }
+  @keyframes k-flame { 0%, 100% { transform: none; } 18% { transform: scale(.86, 1.14) skewX(-5deg); } 38% { transform: scale(1.1, .88) skewX(4deg); } 58% { transform: scale(.9, 1.12) skewX(-3deg); } 80% { transform: scale(1.05, .96); } }
   @keyframes k-fin { 0%, 100% { transform: none; } 40% { transform: translate(-12px, 21px); } 41% { transform: translate(12px, 21px); } }
   @keyframes k-facet { 0%, 50%, 100% { fill-opacity: 0; } 25% { fill-opacity: .9; } }
   @keyframes k-earl { 0%, 52%, 100% { transform: none; } 20% { transform: rotate(-16deg); } 38% { transform: rotate(5deg); } }
@@ -311,7 +348,11 @@
   @keyframes rowin { from { opacity: 0; transform: perspective(800px) translateY(18px) rotateX(14deg); } }
 
   @media (max-width: 860px) {
-    .about, .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); }
+    .about, .feature, .feature.flip, .lab-head { grid-template-columns: minmax(0, 1fr); }
+    .lab-track { display: block; }
+    .lab-stage { z-index: 2; height: 54vh; height: 54svh; background: linear-gradient(var(--bg) 92%, transparent); }
+    .lab-stage figcaption, .lab-stage::after { display: none; }
+    .lab-steps > li { align-content: start; min-height: 78vh; min-height: 78svh; max-width: 34em; padding-top: 6vh; }
     .feature.flip > .model-box { order: 0; }
     .model-box { max-width: 420px; width: 100%; justify-self: center; }
     .item { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -326,11 +367,14 @@
   }
   @media (max-width: 560px) {
     .top { position: absolute; }
+    .top-in { position: relative; }
+    .nav { gap: 4px 18px; }
+    .lang-btn { position: absolute; top: 14px; right: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .tl-item.on .tl-node::after { animation: none; }
-    .row::after, .row + .row::before, .item h3, .arr, .tl-body, .tl-node, .tl-fill { transition: none !important; }
+    .row::after, .row + .row::before, .item h3, .arr, .tl-body, .tl-node { transition: none !important; }
   }
 </style>
 </head>
@@ -339,7 +383,7 @@
 <div class="bar" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#top">Danny</a>
+    <a class="brand" href="#top">Developer Portfolio</a>
     <nav class="nav" aria-label="Hauptnavigation">
       <a href="#projekte" data-en="Projects">Projekte</a>
       <a href="#werdegang" data-en="Career">Werdegang</a>
@@ -353,6 +397,7 @@
 <main id="top">
   <div class="hero" id="hero">
     <div class="stage">
+      <canvas class="model fibers" id="fibers" aria-hidden="true"></canvas>
       <div class="wrap">
         <h1 class="name"><span class="ln" data-en="Hi, I'm">Hi, ich bin</span> <span class="ln">Danny.</span></h1>
         <p class="cue" aria-hidden="true"><span data-en="Scroll">Scrollen</span></p>
@@ -376,6 +421,7 @@
         <div><dt data-en="Location">Ort</dt><dd>Wolfsburg</dd></div>
         <div><dt data-en="Apprenticeship">Ausbildung</dt><dd><a href="https://wobcom.de" target="_blank" rel="noopener">Wobcom</a></dd></div>
         <div><dt data-en="Focus">Schwerpunkte</dt><dd>Python, Linux, Roblox</dd></div>
+        <div><dt>Homelab</dt><dd><a href="#homelab" data-en="FRITZ!Box monitoring on my own VM">FRITZ!Box-Monitoring auf eigener VM</a></dd></div>
         <div><dt>GitHub</dt><dd><a href="https://github.com/devdanny21" target="_blank" rel="noopener"><span data-count="14" id="repoCount">14</span> Repositories</a></dd></div>
       </dl>
       <figure class="model-box rv-zoom">
@@ -387,6 +433,55 @@
     <section class="sec" id="projekte" aria-labelledby="h-projekte">
       <h2 id="h-projekte" data-en="Projects">Projekte</h2>
       <h3 class="sub rv" data-en="My projects">Eigene Projekte</h3>
+
+      <article class="lab" id="homelab">
+        <div class="lab-head">
+          <h3 class="rv" data-en="FRITZ!Box monitoring">FRITZ!Box-Monitoring</h3>
+          <p class="rv" data-en="I monitor my FRITZ!Box with Prometheus and Grafana. Everything runs on a virtual machine in the Wobcom data center, together with Pi-hole, nginx and Pangolin. Scroll to follow the data from my router to the dashboard.">Ich überwache meine FRITZ!Box mit Prometheus und Grafana. Alles läuft auf einer virtuellen Maschine im Rechenzentrum von Wobcom, zusammen mit Pi-hole, nginx und Pangolin. Scrolle und folge den Daten von meinem Router bis ins Dashboard.</p>
+          <dl class="meta rv">
+            <div><dt>Status</dt><dd data-en="Up and running">Im Betrieb</dd></div>
+            <div><dt>Server</dt><dd data-en="VM with Ubuntu 26.04 LTS">VM mit Ubuntu 26.04 LTS</dd></div>
+            <div><dt data-en="Location">Standort</dt><dd data-en="Wobcom data center, AS9136">Wobcom-Rechenzentrum, AS9136</dd></div>
+            <div><dt data-en="Tech">Technik</dt><dd>Prometheus, Grafana, Pi-hole, nginx, Pangolin</dd></div>
+          </dl>
+        </div>
+        <div class="lab-track">
+          <figure class="lab-stage">
+            <canvas class="model" id="lab" tabindex="0" role="img" aria-label="3D-Modell"></canvas>
+            <figcaption data-en="Drag to rotate">Ziehen zum Drehen</figcaption>
+          </figure>
+          <ol class="lab-steps">
+            <li>
+              <h4 data-en="It starts at home">Es beginnt zu Hause</h4>
+              <p data-en="My FRITZ!Box connects my home network to the internet. It is the device I monitor.">Meine FRITZ!Box verbindet mein Heimnetz mit dem Internet. Sie ist das Gerät, das ich überwache.</p>
+            </li>
+            <li>
+              <h4 data-en="Into the Wobcom data center">Ins Rechenzentrum von Wobcom</h4>
+              <p data-en="AS9136 is the number that identifies Wobcom's network on the internet. My virtual machine runs in the data center there.">AS9136 ist die Nummer, unter der das Netz von Wobcom im Internet bekannt ist. Dort im Rechenzentrum läuft meine virtuelle Maschine.</p>
+            </li>
+            <li>
+              <h4 data-en="One VM for everything">Eine VM für alles</h4>
+              <p data-en="All services share one machine with Ubuntu 26.04 LTS.">Alle Dienste teilen sich eine Maschine mit Ubuntu 26.04 LTS.</p>
+              <dl class="key">
+                <div style="--c:#3DDC84"><dt>nginx</dt><dd data-en="takes care of the hosting">übernimmt das Hosting</dd></div>
+                <div style="--c:#A06BFF"><dt>Pi-hole</dt><dd data-en="filters ads and trackers via DNS">filtert Werbung und Tracker per DNS</dd></div>
+              </dl>
+            </li>
+            <li>
+              <h4 data-en="Two layers of protection">Zwei Schichten Schutz</h4>
+              <p data-en="Pangolin secures access to the services in two layers, like the scales of the animal it is named after.">Pangolin sichert den Zugang zu den Diensten in zwei Schichten, wie die Schuppen des Tiers, nach dem es benannt ist.</p>
+            </li>
+            <li>
+              <h4 data-en="Readings become charts">Aus Messwerten werden Diagramme</h4>
+              <dl class="key">
+                <div style="--c:#FF8A3D"><dt>Prometheus</dt><dd data-en="collects the readings from the FRITZ!Box">sammelt die Messwerte der FRITZ!Box</dd></div>
+                <div style="--c:#FFD23F"><dt>Grafana</dt><dd data-en="displays them on dashboards">stellt sie in Dashboards dar</dd></div>
+              </dl>
+              <p class="note" data-en="The charts in the model are examples, not live data.">Die Kurven im Modell sind Beispiele, keine Live-Daten.</p>
+            </li>
+          </ol>
+        </div>
+      </article>
 
       <article class="feature">
         <div class="rv">
@@ -587,8 +682,6 @@
     <section class="sec" id="werdegang" aria-labelledby="h-werdegang">
       <h2 id="h-werdegang" data-en="Career">Werdegang</h2>
       <div class="tl" id="tl">
-        <div class="tl-fill" aria-hidden="true"></div>
-
         <article class="row tl-item hov rv-zoom" style="--d:0ms">
           <span class="tl-when" data-en="Current">Aktuell</span>
           <span class="tl-node" aria-hidden="true"></span>
@@ -596,6 +689,16 @@
             <h3 data-en="Apprenticeship as IT specialist for system integration">Ausbildung zum Fachinformatiker für Systemintegration</h3>
             <p data-en="Wobcom, Wolfsburg. The goal is to complete the apprenticeship successfully, consolidate the basics by finishing things regularly, and learn more programming languages.">Wobcom, Wolfsburg. Ziel ist, die Ausbildung erfolgreich abzuschließen, Grundlagen durch regelmäßiges Fertigstellen zu festigen und weitere Programmiersprachen zu lernen.</p>
             <p class="kw"><span>Ubuntu Server</span><span data-en="Arch and Kali">Arch und Kali</span><span data-en="SQL with Oracle">SQL mit Oracle</span><span data-en="Deepening Python">Python vertiefen</span></p>
+          </div>
+        </article>
+
+        <article class="row tl-item hov rv-zoom" style="--d:80ms">
+          <span class="tl-when" data-en="Up and running">Im Betrieb</span>
+          <span class="tl-node" aria-hidden="true"></span>
+          <div class="tl-body">
+            <h3 data-en="FRITZ!Box monitoring on my own VM">FRITZ!Box-Monitoring auf eigener VM</h3>
+            <p data-en="A virtual machine with Ubuntu 26.04 LTS in the Wobcom data center (AS9136). On it I set up Prometheus and Grafana to monitor my FRITZ!Box, plus Pi-hole, nginx for hosting and Pangolin for two-layer security.">Eine virtuelle Maschine mit Ubuntu 26.04 LTS im Rechenzentrum von Wobcom (AS9136). Darauf habe ich Prometheus und Grafana zur Überwachung meiner FRITZ!Box eingerichtet, dazu Pi-hole, nginx für das Hosting und Pangolin für die Absicherung in zwei Schichten.</p>
+            <p class="kw"><span>Prometheus</span><span>Grafana</span><span>Pi-hole</span><span>nginx</span><span>Pangolin</span></p>
           </div>
         </article>
 
@@ -662,9 +765,19 @@
           <li class="sk"><svg class="ico i-tux" viewBox="0 0 48 48" aria-hidden="true"><g class="bd vb" style="transform-origin:24px 41px"><path d="M24 6c-6 0-9 5-9 11 0 3-3 6-5 10-2 5 0 11 4 13h20c4-2 6-8 4-13-2-4-5-7-5-10 0-6-3-11-9-11z"/><path d="M24 22c-4 0-6 4-6 9s2 8 6 8 6-3 6-8-2-9-6-9z"/><g class="ey"><circle class="f" cx="21" cy="13" r="1.5"/><circle class="f" cx="27" cy="13" r="1.5"/></g><path d="M21.5 17.5l2.5 2 2.5-2"/><path d="M13 41h7M28 41h7"/></g></svg><span>Linux<small>Ubuntu, Arch, NixOS, Kali</small></span></li>
           <li class="sk"><svg class="ico i-win" viewBox="0 0 48 48" aria-hidden="true"><rect class="w" x="8" y="8" width="14" height="14" rx="1.5"/><rect class="w" x="26" y="8" width="14" height="14" rx="1.5" style="--q:1"/><rect class="w" x="26" y="26" width="14" height="14" rx="1.5" style="--q:2"/><rect class="w" x="8" y="26" width="14" height="14" rx="1.5" style="--q:3"/></svg><span>Windows</span></li>
           <li class="sk"><svg class="ico i-mac" viewBox="0 0 48 48" aria-hidden="true"><g class="ap"><path d="M24 16c-3-2-8-2-11 1-4 4-3 12 0 17 2 4 5 7 8 6 1 0 2-1 3-1s2 1 3 1c3 1 6-2 8-6 3-5 4-13 0-17-3-3-8-3-11-1z"/><path class="lf" d="M24 14c0-4 3-7 7-7 0 4-3 7-7 7z"/></g></svg><span>macOS</span></li>
-          <li class="sk"><svg class="ico i-dk" viewBox="0 0 48 48" aria-hidden="true"><g class="whale"><path class="sp" d="M7 23c0-3-2-5-4-6M7 23c0-3 2-5 5-6"/><rect class="bx" x="12" y="20" width="5" height="5" rx=".8"/><rect class="bx" x="18" y="20" width="5" height="5" rx=".8" style="--q:1"/><rect class="bx" x="24" y="20" width="5" height="5" rx=".8" style="--q:2"/><rect class="bx" x="30" y="20" width="5" height="5" rx=".8" style="--q:3"/><rect class="bx" x="18" y="14" width="5" height="5" rx=".8" style="--q:4"/><rect class="bx" x="24" y="14" width="5" height="5" rx=".8" style="--q:5"/><rect class="bx" x="24" y="8" width="5" height="5" rx=".8" style="--q:6"/><path d="M4 26h33c1.5-3 4-4.5 7-4-.5 2.5-2 4-4 5-3 8-10 12-19 12-8 0-14-5-17-13z"/><circle class="f" cx="11" cy="31" r="1.4"/></g><path class="wv" d="M-12 44c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0"/></svg><span>Docker</span></li>
-          <li class="sk"><svg class="ico i-gf" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 31a15 15 0 0 1 30 0"/><path d="M24 16v3M13.4 20.4l2.1 2.1M34.6 20.4l-2.1 2.1"/><g class="nd vb" style="transform-origin:24px 31px"><path d="M24 31l7-9"/></g><circle class="f" cx="24" cy="31" r="2.2"/><path class="sl dr" d="M9 41l6-3 5 2 6-5 5 3 8-4" pathLength="1"/></svg><span>Grafana</span></li>
           <li class="sk"><svg class="ico i-pi" viewBox="0 0 48 48" aria-hidden="true"><path class="ll" d="M24 17c-3-4-8-5-12-3 3 3 8 4 12 3z"/><path class="lr" d="M24 17c3-4 8-5 12-3-3 3-8 4-12 3z"/><circle class="b" cx="18" cy="21.5" r="3.1"/><circle class="b" cx="24" cy="21.5" r="3.1" style="--q:.5"/><circle class="b" cx="30" cy="21.5" r="3.1" style="--q:1"/><circle class="b" cx="15" cy="27" r="3.1" style="--q:1.5"/><circle class="b" cx="21" cy="27" r="3.1" style="--q:2"/><circle class="b" cx="27" cy="27" r="3.1" style="--q:2.5"/><circle class="b" cx="33" cy="27" r="3.1" style="--q:3"/><circle class="b" cx="18" cy="32.5" r="3.1" style="--q:3.5"/><circle class="b" cx="24" cy="32.5" r="3.1" style="--q:4"/><circle class="b" cx="30" cy="32.5" r="3.1" style="--q:4.5"/><circle class="b" cx="21" cy="38" r="3.1" style="--q:5"/><circle class="b" cx="27" cy="38" r="3.1" style="--q:5.5"/></svg><span>Raspberry Pi</span></li>
+        </ul>
+      </div>
+
+      <div class="sk-group">
+        <h3 class="sub" data-en="Servers and networking">Server und Netzwerk</h3>
+        <ul class="sk-grid">
+          <li class="sk"><svg class="ico i-pr" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="fl" d="M24 9c1 5 7 7 7 14a7 7 0 0 1-14 0c0-3 1-5 3-7 0 2 1 3 2 3 2-3 2-6 2-10z"/><path d="M16 34h16M19 38.5h10"/></svg><span>Prometheus</span></li>
+          <li class="sk"><svg class="ico i-gf" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 31a15 15 0 0 1 30 0"/><path d="M24 16v3M13.4 20.4l2.1 2.1M34.6 20.4l-2.1 2.1"/><g class="nd vb" style="transform-origin:24px 31px"><path d="M24 31l7-9"/></g><circle class="f" cx="24" cy="31" r="2.2"/><path class="sl dr" d="M9 41l6-3 5 2 6-5 5 3 8-4" pathLength="1"/></svg><span>Grafana</span></li>
+          <li class="sk"><svg class="ico i-ph" viewBox="0 0 48 48" aria-hidden="true"><path class="ll" d="M24 14c-3-5-8-6-12-4 3 4 8 5 12 4z"/><path class="lr" d="M24 14c3-5 8-6 12-4-3 4-8 5-12 4z"/><circle cx="24" cy="29" r="13.5"/><circle class="f" cx="24" cy="29" r="4"/><circle class="f ad" cx="16" cy="25" r="1.5" style="--tx:8px;--ty:4px"/><circle class="f ad" cx="31" cy="23" r="1.5" style="--tx:-7px;--ty:6px;--q:1.5"/><circle class="f ad" cx="30" cy="36" r="1.5" style="--tx:-6px;--ty:-7px;--q:3"/><circle class="f ad" cx="18" cy="36" r="1.5" style="--tx:6px;--ty:-7px;--q:4.5"/></svg><span>Pi-hole</span></li>
+          <li class="sk"><svg class="ico i-ng" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l16.5 9.5v19L24 43 7.5 33.5v-19z"/><path class="n dr" d="M18 32V16l12 16V16" pathLength="1"/></svg><span>nginx</span></li>
+          <li class="sk"><svg class="ico i-pg" viewBox="0 0 48 48" aria-hidden="true"><path d="M3 40c6 0 8-5 9-11 1-9 7-14 14-14 6 0 10 3 12 9 4 1 7 5 8 10-4 0-7-1-9-3"/><path d="M3 40c9 1 15-2 19-6h11c2 0 3-1 4-3"/><path d="M22 34v6M32 34v6"/><circle class="f" cx="39.5" cy="29" r="1.2"/><path class="sc" d="M20 17c-1 4 4 6 6 2 1 4 7 3 7-1"/><path class="sc" d="M14 22c-1 4 4 6 6 2 1 4 6 4 7 0 1 4 6 4 7 0" style="--q:1.5"/><path class="sc" d="M12 29c1 3 5 3 6 0 1 3 6 3 7 0 1 3 5 3 6 0" style="--q:3"/></svg><span>Pangolin</span></li>
+          <li class="sk"><svg class="ico i-dk" viewBox="0 0 48 48" aria-hidden="true"><g class="whale"><path class="sp" d="M7 23c0-3-2-5-4-6M7 23c0-3 2-5 5-6"/><rect class="bx" x="12" y="20" width="5" height="5" rx=".8"/><rect class="bx" x="18" y="20" width="5" height="5" rx=".8" style="--q:1"/><rect class="bx" x="24" y="20" width="5" height="5" rx=".8" style="--q:2"/><rect class="bx" x="30" y="20" width="5" height="5" rx=".8" style="--q:3"/><rect class="bx" x="18" y="14" width="5" height="5" rx=".8" style="--q:4"/><rect class="bx" x="24" y="14" width="5" height="5" rx=".8" style="--q:5"/><rect class="bx" x="24" y="8" width="5" height="5" rx=".8" style="--q:6"/><path d="M4 26h33c1.5-3 4-4.5 7-4-.5 2.5-2 4-4 5-3 8-10 12-19 12-8 0-14-5-17-13z"/><circle class="f" cx="11" cy="31" r="1.4"/></g><path class="wv" d="M-12 44c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0 4-1.6 6 0 4 1.6 6 0"/></svg><span>Docker</span></li>
         </ul>
       </div>
 
@@ -688,8 +801,9 @@
     <section class="sec contact" id="kontakt" aria-labelledby="h-kontakt">
       <h2 id="h-kontakt" data-en="Contact">Kontakt</h2>
       <div>
-        <p class="rv" data-en="For questions about my projects, Roblox development or automation, you can reach me via GitHub or Discord.">Für Fragen zu meinen Projekten, zu Roblox-Entwicklung oder zu Automatisierung erreichst du mich über GitHub oder Discord.</p>
+        <p class="rv" data-en="For job offers and questions about my projects, Roblox development or automation, you can reach me by email, GitHub or Discord.">Für Jobangebote und Fragen zu meinen Projekten, zu Roblox-Entwicklung oder zu Automatisierung erreichst du mich per E-Mail, GitHub oder Discord.</p>
         <dl class="channels rv" style="--d:80ms">
+          <div class="row hov"><dt data-en="Email">E-Mail</dt><dd><a href="mailto:dannyschon74@gmail.com">dannyschon74@gmail.com</a></dd></div>
           <div class="row hov"><dt>GitHub</dt><dd><a href="https://github.com/devdanny21" target="_blank" rel="noopener">github.com/devdanny21</a></dd></div>
           <div class="row hov"><dt>Discord</dt><dd id="discordName">ma3402</dd><button class="copy" id="copyBtn" type="button">Kopieren</button></div>
         </dl>
@@ -699,7 +813,7 @@
 </main>
 
 <footer class="wrap">
-  <span>© 2026 Danny S, Wolfsburg</span>
+  <span>© <span id="year">2026</span> Danny S, Wolfsburg</span>
   <a class="up" href="#top"><span data-en="Back to top">Nach oben</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
   </a>
@@ -713,6 +827,11 @@
     function $(s, c) { return (c || document).querySelector(s); }
     function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function ramp(v, a, b) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
+
+    // strand order of DIN VDE 0888: red, green, blue, yellow, white, grey, brown, violet, turquoise, black, orange, pink
+    var FIBER = ["255,77,77", "61,220,132", "77,141,255", "255,210,63", "242,242,242", "150,150,150", "176,112,60", "160,107,255", "47,214,208", "84,84,84", "255,138,61", "255,143,192"];
+    var INK = FIBER[4], RED = FIBER[0], GREEN = FIBER[1], BLUE = FIBER[2], YELLOW = FIBER[3], VIOLET = FIBER[7], TEAL = FIBER[8], ORANGE = FIBER[10];
 
     var say = $(".say"), statement = $(".statement");
     function splitWords(el) {
@@ -784,8 +903,9 @@
     }
 
     var header = $(".top"), bar = $(".bar"), hero = $("#hero"), heads = $$(".sec > h2"), rackCv = $("#rack");
-    var tl = $("#tl"), fill = $(".tl-fill"), tlItems = $$(".tl-item"), repos = $$(".repo");
-    var rackAsm = reduce ? 1 : 0, ticking = false;
+    var tlItems = $$(".tl-item"), repos = $$(".repo"), labList = $(".lab-steps"), labSteps = $$(".lab-steps > li");
+    var redraws = [], rackAsm = reduce ? 1 : 0, heroP = 0, labU = 0, ticking = false;
+    tlItems.forEach(function (li, i) { li.style.setProperty("--c", "rgb(" + FIBER[i % FIBER.length] + ")"); });
     function onScroll() {
       ticking = false;
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -796,7 +916,8 @@
       if (y < 120) $$(".nav a.active").forEach(function (a) { a.classList.remove("active"); });
       if (!reduce) {
         var r = hero.getBoundingClientRect();
-        hero.style.setProperty("--p", clamp(-r.top / Math.max(1, r.height - vh), 0, 1).toFixed(3));
+        heroP = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
+        hero.style.setProperty("--p", heroP.toFixed(3));
         var top = statement.getBoundingClientRect().top + say.offsetTop - statement.offsetTop;
         say.style.setProperty("--p", clamp((vh * 0.9 - top) / (say.offsetHeight + vh * 0.35), 0, 1).toFixed(3));
         heads.forEach(function (h) {
@@ -810,11 +931,17 @@
         r = rackCv.getBoundingClientRect();
         rackAsm = clamp((vh - r.top) / (vh * 0.5 + r.height * 0.5), 0, 1);
       }
-      var t = tl.getBoundingClientRect(), line = vh * 0.6;
-      fill.style.height = clamp(line - t.top - 28, 0, Math.max(0, t.height - 56)) + "px";
+      var line = vh * 0.6;
       tlItems.forEach(function (li) {
-        li.classList.toggle("on", li.querySelector(".tl-node").getBoundingClientRect().top + 6 < line);
+        var gone = line - li.querySelector(".tl-node").getBoundingClientRect().top - 6;
+        li.classList.toggle("on", gone > 0);
+        li.style.setProperty("--f", clamp(gone / li.offsetHeight, 0, 1).toFixed(3));
       });
+      var lr = labList.getBoundingClientRect(), read = window.innerWidth > 860 ? 0.5 : 0.95, last = labU;
+      labU = clamp((vh * read - lr.top) / lr.height * labSteps.length - 0.5, 0, labSteps.length - 1);
+      if (reduce) labU = Math.round(labU);
+      labSteps.forEach(function (li, i) { li.classList.toggle("on", i === Math.round(labU)); });
+      if (labU !== last) redraws.forEach(function (fn) { fn(); });
     }
     function requestTick() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
     window.addEventListener("scroll", requestTick, { passive: true });
@@ -900,37 +1027,63 @@
       });
     }
 
-    var redraws = [];
+    var glows = {};
+    function glow(rgb) {
+      if (glows[rgb]) return glows[rgb];
+      var s = document.createElement("canvas"), x = s.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      s.width = s.height = 64;
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(0.12, "rgba(" + rgb + ",.9)");
+      gr.addColorStop(0.4, "rgba(" + rgb + ",.22)");
+      gr.addColorStop(1, "rgba(" + rgb + ",0)");
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 64, 64);
+      return glows[rgb] = s;
+    }
     function orbit(cv, m) {
       var ctx = cv.getContext("2d");
-      var W = 0, H = 0, yaw = m.yaw, pitch = m.pitch, tilt = 0, vy = 0, vp = 0, spin = reduce ? 0 : 0.0032;
+      var W = 0, H = 0, yaw = m.yaw, pitch = m.pitch, tilt = 0, vy = 0, vp = 0, spin = reduce || m.still ? 0 : 0.0032;
       var drag = null, vis = false, raf = 0;
+      var cam = m.cam = m.cam || { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, cx: 0.5, cy: 0.5, keep: 1 };
       function P(x, y, z) {
-        var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch + tilt), sp = Math.sin(pitch + tilt);
+        var a = yaw + cam.yaw, b = pitch + tilt + cam.pitch;
+        var cy = Math.cos(a), sy = Math.sin(a), cp = Math.cos(b), sp = Math.sin(b);
+        x -= cam.x; y -= cam.y; z -= cam.z;
         var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
         var y1 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
         var f = 4 / (4 + z2), s = Math.min(W, H) * m.zoom * f;
-        return [W / 2 + x1 * s, H / 2 - y1 * s, z2, f];
+        return [W * cam.cx + x1 * s, H * cam.cy - y1 * s, z2, f];
       }
       var g = {
         c: ctx,
         P: P,
+        size: function () { return [W, H]; },
+        light: function (p, r, rgb, al) {
+          if (p[2] < -3.2 || al <= 0) return;
+          r *= p[3];
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = Math.min(1, al);
+          ctx.drawImage(glow(rgb), p[0] - r, p[1] - r, r * 2, r * 2);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "source-over";
+        },
         line: function (a, b, al) {
           var p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]);
           ctx.strokeStyle = "rgba(242,242,242," + (al * clamp(0.62 - (p[2] + q[2]) * 0.32, 0.1, 1)).toFixed(3) + ")";
           ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
         },
-        dot: function (x, y, z, r, al) {
+        dot: function (x, y, z, r, al, rgb) {
           var p = P(x, y, z);
-          ctx.fillStyle = "rgba(255,255,255," + clamp(al, 0, 1).toFixed(3) + ")";
+          ctx.fillStyle = "rgba(" + (rgb || "255,255,255") + "," + clamp(al, 0, 1).toFixed(3) + ")";
           ctx.beginPath(); ctx.arc(p[0], p[1], r * p[3], 0, 6.2832); ctx.fill();
         }
       };
       function frame(now) {
         raf = 0;
         if (!drag) { yaw += vy + spin; vy *= 0.95; pitch += vp; vp *= 0.9; }
+        yaw *= cam.keep; pitch *= cam.keep;
         pitch = clamp(pitch, m.min, m.max);
-        if (!reduce) {
+        if (!reduce && !m.still) {
           var r = cv.getBoundingClientRect();
           tilt = ((r.top + r.height / 2) / window.innerHeight - 0.5) * 0.5;
         }
@@ -1114,13 +1267,14 @@
         for (j = 0; j < 3; j++) line(path[j], path[j + 1], al * 0.2 * sw.e);
         if (s.lit && sw.lit) {
           var f = (t * (0.3 + (i % 3) * 0.08) + s.ph) % 1, pk = along(path, i % 2 ? 1 - f : f);
-          dot(pk[0], pk[1], pk[2], 1.8, 0.95);
+          dot(pk[0], pk[1], pk[2], 1.8, 0.95, FIBER[i]);
+          g.light(P(pk[0], pk[1], pk[2]), 11, FIBER[i], 0.8);
         }
       });
       return busy;
     }
 
-    var TR = 6, TS = 1 / (TR + 0.5), tiles = [], guys = [], lastCyc = 99;
+    var TR = 6, TS = 1 / (TR + 0.5), tiles = [], guys = [], lastCyc = 99, PLAYER = [RED, GREEN, BLUE, YELLOW, VIOLET, TEAL, ORANGE];
     for (var i = -TR; i <= TR; i++) {
       for (var j = -TR; j <= TR; j++) {
         var d = Math.sqrt(i * i + j * j);
@@ -1148,7 +1302,7 @@
         if (a <= 0) return;
         var top = [P(tile.x - h, y, tile.z - h), P(tile.x + h, y, tile.z - h), P(tile.x + h, y, tile.z + h), P(tile.x - h, y, tile.z + h)];
         var bot = [P(tile.x - h, y - th, tile.z - h), P(tile.x + h, y - th, tile.z - h), P(tile.x + h, y - th, tile.z + h), P(tile.x - h, y - th, tile.z + h)];
-        list.push({ top: top, bot: bot, z: (top[0][2] + top[2][2]) / 2, a: a, guy: guys.indexOf(idx) >= 0 ? [tile.x, y, tile.z] : null });
+        list.push({ top: top, bot: bot, z: (top[0][2] + top[2][2]) / 2, a: a, guy: guys.indexOf(idx) >= 0 ? [tile.x, y, tile.z] : null, rgb: PLAYER[guys.indexOf(idx)] });
       });
       list.sort(function (m, n) { return n.z - m.z; });
       function quad(q) {
@@ -1162,11 +1316,11 @@
         quad(q.top);
         if (!q.guy) return;
         var al = clamp(q.a, 0, 1), p0 = P(q.guy[0], q.guy[1], q.guy[2]), p1 = P(q.guy[0], q.guy[1] + 0.13, q.guy[2]);
-        c.strokeStyle = "rgba(255,255,255," + al.toFixed(3) + ")";
-        c.lineWidth = 2;
+        c.strokeStyle = "rgba(" + q.rgb + "," + al.toFixed(3) + ")";
+        c.lineWidth = 2.4;
         c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.stroke();
         c.lineWidth = 1;
-        g.dot(q.guy[0], q.guy[1] + 0.17, q.guy[2], 3, al);
+        g.dot(q.guy[0], q.guy[1] + 0.17, q.guy[2], 3.4, al, q.rgb);
       });
     }
 
@@ -1191,18 +1345,18 @@
         var al = focus < 0 || focus === k ? 1 : 0.18;
         line(cen, b.p, 0.75 * al);
         var p0 = mix(cen, b.p, (t * 0.55 + k * 0.33) % 1);
-        dot(p0[0], p0[1], p0[2], 1.6, 0.9 * al);
+        dot(p0[0], p0[1], p0[2], 2, al, FIBER[k]);
         b.leaves.forEach(function (l, j) {
           line(b.p, l, 0.38 * al);
           var pj = mix(b.p, l, (t * 0.55 + j * 0.2 + k * 0.33) % 1);
-          dot(pj[0], pj[1], pj[2], 1.3, 0.7 * al);
+          dot(pj[0], pj[1], pj[2], 1.7, 0.9 * al, FIBER[k]);
           nodes.push({ p: l, r: 2.6, al: al, sq: k === 1 && j < locked, label: focus === k ? LEAVES[lang][j] : "" });
         });
         nodes.push({ p: b.p, r: 4.8, al: al, b: k, label: NAMES[k] });
         if (k === 2) {
           flood.forEach(function (v, n) {
             var f = (t * 0.7 + n / flood.length) % 1, w = 0.55 * (1 - f);
-            dot(b.p[0] + v[0] * w, b.p[1] + v[1] * w, b.p[2] + v[2] * w, 1.3, f * al);
+            dot(b.p[0] + v[0] * w, b.p[1] + v[1] * w, b.p[2] + v[2] * w, 1.5, f * al, FIBER[k]);
           });
         }
         if (k === 0) {
@@ -1251,7 +1405,293 @@
       return best;
     }
 
+    // a bundle of glass fibres along a cubic Bezier curve; open() spreads the strands per position
+    function bundle(b, n, seg, twist, open) {
+      var out = [];
+      for (var j = 0; j < n; j++) {
+        var pts = [], a0 = j * 2.39996, r = Math.sqrt((j + 0.5) / n);
+        for (var i = 0; i <= seg; i++) {
+          var s = i / seg, q = 1 - s, w = [q * q * q, 3 * q * q * s, 3 * q * s * s, s * s * s];
+          var a = a0 + s * twist, k = r * open(s, j);
+          pts.push([0, 1, 2].map(function (d) { return w[0] * b[0][d] + w[1] * b[1][d] + w[2] * b[2][d] + w[3] * b[3][d]; }).concat(Math.cos(a) * k, Math.sin(a) * k));
+        }
+        out.push({ pts: pts, rgb: FIBER[j % 12], sp: 0.16 + (j * 0.618 % 1) * 0.16, ph: j * 0.377 % 1 });
+      }
+      return out;
+    }
+    // u, v: the two directions the strands spread in; skip hides the first points of every strand
+    function drawBundle(g, strands, t, u, v, grow, al, tip, skip) {
+      var c = g.c;
+      c.lineCap = "round";
+      skip = skip || 0;
+      strands.forEach(function (st) {
+        var q = st.pts.map(function (p) {
+          return g.P(p[0] + (p[3] * u[0] + p[4] * v[0]) * grow, p[1] + (p[3] * u[1] + p[4] * v[1]) * grow, p[2] + (p[3] * u[2] + p[4] * v[2]) * grow);
+        });
+        function run(from, to, w, a) {
+          c.strokeStyle = "rgba(" + st.rgb + "," + a.toFixed(3) + ")";
+          c.lineWidth = w;
+          c.beginPath();
+          for (var i = from, pen = false; i <= to; i++) {
+            if (q[i][2] < -3.2) { pen = false; continue; }
+            if (pen) c.lineTo(q[i][0], q[i][1]); else c.moveTo(q[i][0], q[i][1]);
+            pen = true;
+          }
+          c.stroke();
+        }
+        var end = q.length - 1, head = ((t * st.sp + st.ph) % 1) * 1.25 * end, h = Math.floor(head);
+        run(skip, end, 1.1, 0.34 * al);
+        for (var n = 0; n < 3; n++) if (h - n > skip && h - n <= end) run(h - n - 1, h - n, 2.4 - n * 0.5, (0.95 - n * 0.28) * al);
+        if (h > skip && h <= end) g.light(q[h], 12, st.rgb, 0.8 * al);
+        if (tip) g.light(q[end], tip * (0.8 + (h >= end ? 0.9 : 0)), st.rgb, al);
+      });
+      c.lineWidth = 1;
+      c.lineCap = "butt";
+    }
+
+    var heroStrands = bundle([[3, 0.35, 1.6], [1.5, 1.25, 1.5], [-0.45, 0.55, 0.6], [0.1, -0.15, -1.1]], 72, 46, 2.6, function (s, j) {
+      return 0.07 + Math.pow(s, 3.2) * (0.72 + (j * 0.71 % 1) * 0.5);
+    });
+    var heroModel = {
+      yaw: 0, pitch: 0, min: -0.5, max: 0.5, zoom: 0.5, still: true,
+      draw: function (g, t) {
+        var s = g.size(), wide = s[0] > 860, cam = heroModel.cam;
+        cam.cx = wide ? 0.72 : 0.6;
+        cam.cy = wide ? 0.46 : 0.36;
+        cam.yaw = Math.sin(t * 0.25) * 0.09 - heroP * 0.5;
+        cam.pitch = Math.sin(t * 0.19) * 0.05;
+        cam.z = -heroP * 0.9;
+        drawBundle(g, heroStrands, t + 2, [1, 0.25, 0], [0, 1, 0.35], 1 + heroP * 1.6, 1 - heroP * 0.9, 13);
+      }
+    };
+
+    // target x y z, yaw, pitch, zoom: one camera per text step
+    var CAMS = [
+      [-5, 0.12, 0, -0.5, 0.42, 0.46],
+      [0, 0.2, -0.3, 0.4, 0.13, 0.255],
+      [0, -0.02, -1.9, -0.5, 0.3, 0.5],
+      [0, 0, -1.9, 0.42, 0.24, 0.3],
+      [0, 0.7, -1.9, -0.3, 0.08, 0.292]
+    ];
+    var FACES = [[0, 1, 3, 2], [5, 4, 6, 7], [1, 5, 7, 3], [4, 0, 2, 6], [2, 3, 7, 6], [4, 5, 1, 0]];
+    var STACK = [
+      { name: "Ubuntu 26.04 LTS", rgb: INK, y: -0.52, h: 0.22, from: 2, to: 4 },
+      { name: "nginx", rgb: GREEN, y: -0.24, h: 0.15, from: 2, to: 3 },
+      { name: "Pi-hole", rgb: VIOLET, y: -0.03, h: 0.15, from: 2, to: 3 },
+      { name: "Prometheus", rgb: ORANGE, y: 0.18, h: 0.15, from: 3, to: 4 },
+      { name: "Grafana", rgb: YELLOW, y: 0.39, h: 0.15, from: 3, to: 4 }
+    ];
+    var VM = [0, 0, -1.9];
+    var labStrands = bundle([[-4.3, 0.12, 0.3], [-3.2, -0.9, -0.6], [-1.5, -1.35, -1.9], [0, -0.1, -0.5]], 12, 40, 9, function (s) {
+      return 0.02 + Math.sin(s * Math.PI) * 0.13;
+    });
+    var scales = [];
+    [[1.02, TEAL], [1.25, BLUE]].forEach(function (shell, layer) {
+      for (var row = 0; row < 8; row++) {
+        var th = 0.2 + row * 0.37, n = Math.max(5, Math.round(Math.sin(th) * 15));
+        for (var i = 0; i < n; i++) scales.push({ R: shell[0], rgb: shell[1], layer: layer, th: th, ph: (i + (row % 2) / 2) / n * 6.2832, w: 3.7 * Math.sin(th) / n * shell[0], late: row / 8 * 0.55 + (i * 0.618 % 1) * 0.12 });
+      }
+    });
+    var SCALE = [[-0.8, 0.35], [-1, -0.5], [-0.62, -1.2], [0, -1.55], [0.62, -1.2], [1, -0.5], [0.8, 0.35]];
+    var CUT = [[0.38, 0.22, -0.9], 0.8, 0.6];
+
+    var labS = 0;
+    var labModel = {
+      yaw: 0, pitch: 0, min: -0.2, max: 0.8, zoom: 0.5, still: true,
+      draw: function (g, t) {
+        var c = g.c, P = g.P, cam = labModel.cam, L = [], size = g.size(), wide = size[0] > 860;
+        var i, n, base = Math.min(3, Math.floor(labU)), goal = base + ramp(labU - base, 0.18, 0.82);
+        labS = reduce ? goal : labS + (goal - labS) * 0.12;
+        cam.keep = Math.abs(goal - labS) > 0.02 ? 0.92 : 1;
+        if (reduce) cam.keep = labS === labModel.was ? 1 : 0;
+        labModel.was = labS;
+        var S = labS, a = CAMS[Math.min(3, Math.floor(S))], b = CAMS[Math.min(3, Math.floor(S)) + 1], f = S - Math.min(3, Math.floor(S));
+        function mixCam(k) { return a[k] + (b[k] - a[k]) * f; }
+        cam.x = mixCam(0); cam.y = mixCam(1); cam.z = mixCam(2);
+        cam.yaw = mixCam(3) + Math.sin(t * 0.35) * 0.05;
+        cam.pitch = mixCam(4);
+        cam.cx = wide ? 0.66 : 0.5;
+        cam.cy = wide ? 0.54 : 0.55;
+        labModel.zoom = mixCam(5) * (wide ? 1 : 0.94);
+
+        // everything solid goes into L and is painted back to front; bias pulls details in front of their surface
+        function face(pts, rgb, al, fill, bias, lw) {
+          if (al < 0.02) return;
+          var z = 0, q = pts.map(function (p) { var s = P(p[0], p[1], p[2]); z += s[2]; return s; });
+          if (q.some(function (s) { return s[2] < -3.2; })) return;
+          L.push({ q: q, z: z / q.length - (bias || 0), rgb: rgb, al: al, fill: fill, lw: lw || 1 });
+        }
+        function front(q) { return (q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]) < 0; }
+        function solid(v, rgb, al, fill) {
+          FACES.forEach(function (ix) {
+            var pts = ix.map(function (k) { return v[k]; });
+            if (front(pts.map(function (p) { return P(p[0], p[1], p[2]); }))) face(pts, rgb, al, fill, 0, 1);
+          });
+        }
+        function box(x0, x1, y0, y1, z0, z1, rgb, al, fill) {
+          var v = [];
+          for (var k = 0; k < 8; k++) v.push([k & 1 ? x1 : x0, k & 2 ? y1 : y0, k & 4 ? z1 : z0]);
+          solid(v, rgb, al, fill);
+        }
+        function lamp(p, r, rgb, al, bias) { var s = P(p[0], p[1], p[2]); L.push({ lamp: s, r: r, z: s[2] - (bias || 0), rgb: rgb, al: al }); }
+        // type printed onto a surface: o = start of the baseline, u = reading direction, v = up, h = size
+        function print(txt, o, u, v, h, rgb, al, align, bias) {
+          if (al < 0.02) return;
+          var s = P(o[0], o[1], o[2]), x = P(o[0] + u[0] * h, o[1] + u[1] * h, o[2] + u[2] * h), y = P(o[0] + v[0] * h, o[1] + v[1] * h, o[2] + v[2] * h);
+          if (s[2] < -3.2 || (x[0] - s[0]) * (y[1] - s[1]) - (x[1] - s[1]) * (y[0] - s[0]) > 0) return;
+          L.push({ txt: txt, m: [(x[0] - s[0]) / 100, (x[1] - s[1]) / 100, (s[0] - y[0]) / 100, (s[1] - y[1]) / 100, s[0], s[1]], z: s[2] - (bias || 0.2), rgb: rgb, al: al, align: align || "left" });
+        }
+
+        // 1: the FRITZ!Box, a flat wedge
+        var home = 1 - ramp(S, 0.6, 0.95), fibre = 1 - ramp(S, 1.2, 1.45);
+        if (home > 0.02) {
+          var v = [], top = function (x, d) { return [-5 + x * 0.8, 0.1 + d * 0.24 + 0.002, -0.5 + d]; };
+          for (i = 0; i < 8; i++) v.push([i & 1 ? -4.2 : -5.8, i & 2 ? (i & 4 ? 0.34 : 0.1) : 0, i & 4 ? 0.5 : -0.5]);
+          solid(v, INK, home * 0.9, "0,0,0");
+          face([top(-0.94, 0.3), top(0.94, 0.3), top(0.94, 0.94), top(-0.94, 0.94)], RED, home * 0.9, "40,8,8", 0.3);
+          for (i = 0; i < 9; i++) face([top(-0.84 + i * 0.21, 0.72), top(-0.84 + i * 0.21, 0.88)], RED, home * 0.6, null, 0.4, 2);
+          print("FRITZ!Box", top(-0.84, 0.42), [1, 0, 0], [0, 0.233, 0.972], 0.185, INK, home, "left", 0.5);
+          for (i = 0; i < 5; i++) {
+            var on = i === 0 || Math.sin(t * (2 + i * 1.7) + i) > -0.1;
+            lamp(top(-0.8 + i * 0.4, 0.14), on ? 9 : 4, i === 4 ? RED : GREEN, home * (on ? 1 : 0.3), 0.5);
+          }
+          for (i = 0; i < 4; i++) {
+            var rr = (t * 0.22 + i / 4) % 1, ring = [];
+            for (n = 0; n < 48; n++) ring.push([-5 + Math.cos(n * 0.1309) * (0.8 + rr * 0.9), 0.3 + rr * 0.4, Math.sin(n * 0.1309) * (0.8 + rr * 0.9)]);
+            face(ring, RED, home * Math.sin(rr * Math.PI) * 0.6, null, -1);
+          }
+        }
+
+        // 2: rack row in AS9136
+        var dc = ramp(S, 0.3, 0.75), far = 1 - ramp(S, 1.45, 1.95) * 0.86, out = ramp(S, 1.3, 1.7);
+        if (dc > 0.02 && far > 0.02) {
+          for (i = 0; i < 10; i++) {
+            face([[-3 + i * 0.667, -1, -2.6], [-3 + i * 0.667, -1, 1.2]], INK, 0.13 * dc * far, null, -3);
+            if (i < 7) face([[-3, -1, -2.6 + i * 0.633], [3, -1, -2.6 + i * 0.633]], INK, 0.13 * dc * far, null, -3);
+          }
+          for (i = 0; i < 5; i++) {
+            var x = (i - 2) * 0.82, rise = ramp(S, 0.35 + i * 0.07, 0.7 + i * 0.07), al = rise * far, y0 = -1 - (1 - rise) * 0.8;
+            box(x - 0.37, x + 0.37, y0, y0 + 2, -0.45, 0.45, INK, al * 0.75, "0,0,0");
+            for (n = 0; n < 10; n++) {
+              var uy = y0 + 0.1 + n * 0.184;
+              if (i === 2 && n === 4 && out > 0) continue;
+              face([[x - 0.32, uy, -0.45], [x + 0.32, uy, -0.45], [x + 0.32, uy + 0.14, -0.45], [x - 0.32, uy + 0.14, -0.45]], INK, al * 0.34, null, 0.5);
+              var led = Math.sin(t * (1.5 + (i * 3 + n * 5) % 7) + i * 2 + n) > 0;
+              lamp([x + 0.26, uy + 0.07, -0.45], led ? 6 : 3, FIBER[(i * 5 + n) % 5], al * (led ? 0.9 : 0.3), 0.6);
+              face([[x - 0.27, uy + 0.07, -0.45], [x + 0.02 + 0.1 * Math.sin(i * 7 + n * 3), uy + 0.07, -0.45]], INK, al * 0.22, null, 0.55, 2);
+            }
+          }
+          if (out > 0) box(-0.32, 0.32, -0.164, -0.024, -0.45 - out * 0.95, 0.3, INK, Math.max(far, 0.3 * (1 - ramp(S, 2.3, 2.7))), "0,0,0");
+          print("AS9136", [0.12, 1.1, -0.45], [1, 0, 0], [0, 1, 0], 0.66, INK, ramp(S, 0.72, 0.96) * (1 - ramp(S, 1.35, 1.7)), "center");
+        }
+
+        // 3: the VM as a stack of services
+        var dash = ramp(S, 3.45, 3.95), focus = Math.round(S);
+        STACK.forEach(function (s, k) {
+          var e = ramp(S, 1.5 + k * 0.07, 1.78 + k * 0.07);
+          if (e < 0.02) return;
+          var w = 0.25 + e * 0.4, d = 0.42 * e, y = -0.1 + (s.y + 0.1) * e, lit = focus >= s.from && focus <= s.to && e > 0.9;
+          s.on = (s.on || 0) + ((lit ? 1 : 0) - (s.on || 0)) * (reduce ? 1 : 0.1);
+          var z0 = VM[2] - d, z1 = VM[2] + d, edge = 0.42 + s.on * 0.58;
+          box(-w, w, y, y + s.h, z0, z1, s.on > 0.5 ? s.rgb : INK, e * edge, "0,0,0");
+          print(s.name, [-w + 0.07, y + s.h * 0.5 - 0.032, z0], [1, 0, 0], [0, 1, 0], 0.089, INK, e * (0.6 + s.on * 0.4), "left", 0.5);
+          var loop = [[-w, y + s.h, z0], [w, y + s.h, z0], [w, y + s.h, z1], [-w, y + s.h, z1], [-w, y + s.h, z0]];
+          lamp(along(loop, (t * 0.16 + k * 0.23) % 1), 10, s.rgb, e * 0.9, 0.5);
+          lamp([w - 0.08, y + s.h * 0.5, z0], 8, s.rgb, e * (0.5 + 0.5 * Math.sin(t * 2.2 + k)), 0.5);
+        });
+
+        // 4: two layers of scales close around the VM and open again for the dashboard
+        var close = ramp(S, 2.25, 2.95), openUp = ramp(S, 3.1, 3.7);
+        if (close > 0.01 && openUp < 0.99) scales.forEach(function (s) {
+          var k = ramp(close * 1.7 - s.late - (1 - s.layer) * 0.12, 0, 0.75);
+          if (k < 0.02) return;
+          var R = s.R + (1 - k) * 1.1 + openUp * 1.5, st = Math.sin(s.th), ct = Math.cos(s.th), sp = Math.sin(s.ph), cp = Math.cos(s.ph);
+          var nrm = [st * cp, ct, st * sp], facing = nrm[0] * CUT[0][0] + nrm[1] * CUT[0][1] + nrm[2] * CUT[0][2];
+          if (facing > CUT[1 + s.layer]) return;
+          var up = [-ct * cp, st, -ct * sp], side = [-sp, 0, cp];
+          var pts = SCALE.map(function (q) {
+            var lift = R - q[1] * (0.05 + (1 - k) * 0.2);
+            return [0, 1, 2].map(function (d) { return VM[d] + nrm[d] * lift + side[d] * q[0] * s.w + up[d] * q[1] * s.R * 0.32; });
+          });
+          // a request hits the outer layer and runs across the scales as a wave
+          var hit = Math.acos(clamp(nrm[0] * -0.5 + nrm[1] * 0.35 + nrm[2] * -0.79, -1, 1)), wave = 1 - Math.abs(hit - (t * 0.9 - (1 - s.layer) * 0.25) % 4.2) / 0.32;
+          var glare = Math.max(0, wave), al = k * (1 - openUp);
+          var rgb = s.rgb.split(",").map(function (n) { return Math.round(n * (0.1 + glare * 0.55)); }).join(",");
+          var mid = P(VM[0] + nrm[0] * R, VM[1] + nrm[1] * R, VM[2] + nrm[2] * R), near = mid[2] < P(VM[0], VM[1], VM[2])[2];
+          face(pts, s.rgb, al * (near ? 0.6 + glare * 0.4 : 0.35), rgb, 0, 1 + glare);
+          if (L.length) L[L.length - 1].fa = al * 0.94;
+        });
+
+        // 5: dashboard
+        if (dash > 0.02) {
+          var zb = VM[2], y1 = 0.68, H1 = 1.22 * dash, X = 1.14;
+          face([[-X, y1, zb], [X, y1, zb], [X, y1 + H1, zb], [-X, y1 + H1, zb]], INK, dash * 0.8, "0,0,0", -0.05);
+          print("FRITZ!Box", [-X + 0.08, y1 + H1 - 0.13, zb], [1, 0, 0], [0, 1, 0], 0.085, INK, dash, "left", 0.4);
+          var wave = function (q, o) { return 0.5 + 0.22 * Math.sin(q * 6 + t * 0.9 + o) + 0.13 * Math.sin(q * 15 + t * 1.5 + o * 2) + 0.07 * Math.sin(q * 37 + t * 2.3 + o); };
+          var panel = function (xa, xb, ya, yb, z) {
+            face([[xa, y1 + ya * dash, z], [xb, y1 + ya * dash, z], [xb, y1 + yb * dash, z], [xa, y1 + yb * dash, z]], INK, dash * 0.4, "0,0,0", 0.05);
+          };
+          var zp = zb - 0.06 * dash;
+          panel(-1.06, 1.06, 0.5, 1.02, zp);
+          panel(-1.06, 0.2, 0.08, 0.43, zp);
+          panel(0.27, 1.06, 0.08, 0.43, zp);
+          for (n = 1; n < 4; n++) face([[-1.06, y1 + (0.5 + n * 0.13) * dash, zp], [1.06, y1 + (0.5 + n * 0.13) * dash, zp]], INK, dash * 0.14, null, 0.1);
+          [[ORANGE, 2.4, 0.3], [YELLOW, 0, 0.44]].forEach(function (s, k) {
+            var pts = [], z = zp - 0.02 - k * 0.03, m = Math.round(64 * ramp(S, 3.6, 4));
+            for (n = 0; n <= m; n++) pts.push([-1.04 + n / 64 * 2.08, y1 + (0.52 + wave(n / 64, s[1]) * s[2]) * dash, z]);
+            if (m < 2) return;
+            var area = pts.concat([[pts[m][0], y1 + 0.51 * dash, z], [-1.04, y1 + 0.51 * dash, z]]);
+            face(area, null, dash, s[0], 0.3 + k * 0.1);
+            L[L.length - 1].fa = 0.13;
+            face(pts, s[0], dash, null, 0.35 + k * 0.1, 2);
+            L[L.length - 1].open = true;
+            lamp(pts[m], 14, s[0], dash, 0.5 + k * 0.1);
+          });
+          for (n = 0; n < 16; n++) {
+            var bx = -1.02 + n * 0.0755, bh = 0.06 + 0.24 * wave(n * 0.31, 5);
+            face([[bx, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + 0.1 * dash, zp - 0.04], [bx + 0.05, y1 + (0.1 + bh) * dash, zp - 0.04], [bx, y1 + (0.1 + bh) * dash, zp - 0.04]], GREEN, dash * 0.9, GREEN, 0.3);
+            L[L.length - 1].fa = 0.35 * dash;
+          }
+          [[1, INK, 0.2, 5], [clamp(wave(0.4, 1), 0.1, 0.95), VIOLET, 1, 5]].forEach(function (s, k) {
+            var arc = [];
+            for (n = 0; n <= 24; n++) { var an = Math.PI * (1 - n / 24 * s[0]); arc.push([0.665 + Math.cos(an) * 0.24, y1 + (0.13 + Math.sin(an) * 0.24) * dash, zp - 0.04]); }
+            face(arc, s[1], dash * s[2], null, 0.3 + k * 0.05, s[3]);
+            L[L.length - 1].open = true;
+          });
+          for (n = 0; n < 7; n++) {
+            var up = (t * 0.45 + n / 7) % 1;
+            lamp([-0.36 + n * 0.12, 0.3 + up * 0.42, zb - 0.2], 8, n % 2 ? YELLOW : ORANGE, dash * Math.sin(up * Math.PI), 0.6);
+          }
+        }
+
+        if (fibre > 0.02 && S < 0.5) drawBundle(g, labStrands, t, [0, 1, 0], [0.5, 0, 0.86], 1, fibre);
+        L.sort(function (m, n) { return n.z - m.z; });
+        L.forEach(function (o) {
+          if (o.lamp) { g.light(o.lamp, o.r, o.rgb, o.al); return; }
+          if (o.txt) {
+            c.save();
+            c.transform.apply(c, o.m);
+            c.font = "800 expanded 100px Archivo, sans-serif";
+            c.textAlign = o.align;
+            c.fillStyle = "rgba(" + o.rgb + "," + o.al.toFixed(3) + ")";
+            c.fillText(o.txt, 0, 0);
+            c.restore();
+            return;
+          }
+          c.beginPath();
+          o.q.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+          if (o.q.length > 2 && !o.open) c.closePath();
+          if (o.fill) { c.fillStyle = "rgba(" + o.fill + "," + (o.fa === undefined ? Math.min(1, o.al * 3) : o.fa).toFixed(3) + ")"; c.fill(); }
+          if (o.rgb) { c.strokeStyle = "rgba(" + o.rgb + "," + Math.min(1, o.al).toFixed(3) + ")"; c.lineWidth = o.lw; c.stroke(); }
+        });
+        c.lineWidth = 1;
+        if (fibre > 0.02 && S >= 0.5) drawBundle(g, labStrands, t, [0, 1, 0], [0.5, 0, 0.86], 1, fibre, 0, wide ? Math.round(ramp(S, 0.6, 1) * 15) : 0);
+      }
+    };
+
     if (rackCv.getContext) {
+      orbit($("#fibers"), heroModel);
+      orbit($("#lab"), labModel);
       orbit(rackCv, {
         yaw: -0.55, pitch: 0.2, min: -0.7, max: 0.9, zoom: 0.36, draw: drawRack,
         hover: function (x, y) {
@@ -1418,12 +1858,14 @@
     var ARIA = {
       de: {
         nav: "Hauptnavigation", lang: "Auf Englisch umschalten",
+        lab: "3D-Animation: Eine Glasfaser führt von der FRITZ!Box in ein Rack im Netz AS9136. Dort öffnet sich eine VM mit Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus und Grafana, geschützt durch zwei Schichten aus Schuppen. Am Ende steht ein Dashboard. Ziehen oder Pfeiltasten zum Drehen.",
         rack: "3D-Modell eines Server-Racks. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste zieht den nächsten Server heraus.",
         plat: "3D-Modell der schrumpfenden Plattform aus Don't Get Pushed Off. Ziehen oder Pfeiltasten zum Drehen.",
         mind: "3D-Modell der Mindmap zu Cyber-Angriffen mit den Zweigen Phishing, Ransomware und DDoS. Ziehen oder Pfeiltasten zum Drehen, die Eingabetaste wählt den nächsten Zweig."
       },
       en: {
         nav: "Main navigation", lang: "Switch to German",
+        lab: "3D animation: a fibre leads from the FRITZ!Box to a rack in the network AS9136. A VM with Ubuntu 26.04 LTS, nginx, Pi-hole, Prometheus and Grafana opens up there, protected by two layers of scales. It ends with a dashboard. Drag or use the arrow keys to rotate.",
         rack: "3D model of a server rack. Drag or use the arrow keys to rotate; Enter pulls out the next server.",
         plat: "3D model of the shrinking platform from Don't Get Pushed Off. Drag or use the arrow keys to rotate.",
         mind: "3D model of the mind map on cyber attacks with the branches phishing, ransomware and DDoS. Drag or use the arrow keys to rotate; Enter selects the next branch."
@@ -1449,7 +1891,7 @@
       navEl.setAttribute("aria-label", ARIA[l].nav);
       langBtn.setAttribute("aria-label", ARIA[l].lang);
       langBtn.setAttribute("title", ARIA[l].lang);
-      ["rack", "plat", "mind"].forEach(function (id) { $("#" + id).setAttribute("aria-label", ARIA[l][id]); });
+      ["lab", "rack", "plat", "mind"].forEach(function (id) { $("#" + id).setAttribute("aria-label", ARIA[l][id]); });
       $$("span[data-l]", langBtn).forEach(function (sp) { sp.classList.toggle("on", sp.getAttribute("data-l") === l); });
       btn.textContent = STR[l].copy;
       btn.classList.remove("ok");
@@ -1463,6 +1905,7 @@
       saveLang(next);
     });
     setLang(initialLang());
+    $("#year").textContent = new Date().getFullYear();
   })();
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 # Danny · Portfolio
 
-**A fast, single-file portfolio on pure black: an intro whose letters assemble in 3D, scroll-driven type, animated skill icons and three 3D models you can rotate.**
+**A fast, single-file portfolio on pure black: an intro whose letters assemble in 3D, light running through 3D glass fibre, a scroll-driven flight from a FRITZ!Box into the data center, and 3D models you can rotate.**
 
 <p>
   <img src="https://skillicons.dev/icons?i=html,css,js" alt="HTML5, CSS3, JavaScript" height="40" />
@@ -21,7 +21,8 @@ The whole site is one `index.html` file. There is no framework, no bundler and n
 ## Features
 
 **Design**
-- All black and monochrome: brightness carries the hierarchy, hairlines instead of cards
+- Pure black with light in glass fibre. White draws structure; colour only appears where something moves or carries data. The colours follow the strand order of the German fibre standard DIN VDE 0888 (red, green, blue, yellow, white, ...)
+- Hairlines instead of cards
 - German and English: a DE / EN switch in the header translates the whole page and remembers the choice. Without a saved choice, the browser language decides (German browsers get German, all others English). `?lang=de` or `?lang=en` in the URL forces a language
 - Typography: Archivo as a variable font; its width and weight axes react to scrolling and to the cursor
 - Fully responsive, from phone width up to wide desktops
@@ -29,7 +30,9 @@ The whole site is one `index.html` file. There is no framework, no bundler and n
 **Motion**
 - Intro: the letters of "Hi, I'm Danny." fly in from different depths and angles and assemble into the name. Scrolling scatters them towards you, and letters near the cursor widen and lift
 - The intro sentence lights up word by word as you scroll; section titles widen from condensed to expanded
-- Three 3D models on `<canvas>` (no library). Drag or use the arrow keys to rotate them; they pause when off screen
+- Hero: a bundle of 72 glass fibres with light pulses fans out behind the name and opens further as you scroll
+- FRITZ!Box monitoring: a scroll-driven 3D flight in five steps. A fibre leads from the router to the racks in AS9136, a server slides out and unfolds into the VM with its services, two layers of pangolin scales close around it, and a Grafana dashboard rises at the end. The charts are examples, not live data
+- 3D models on `<canvas>` (no library). Drag or use the arrow keys to rotate them; they pause when off screen
   - A server rack that assembles as it scrolls in: servers slide in one by one and boot, drive and port LEDs flicker, and packets travel along the cables to the switch. Click a server (or press Enter) to pull it out and see its fans, CPUs, RAM and power supply; Escape pushes everything back
   - The shrinking tile platform from Don't Get Pushed Off, with players falling as the rings drop
   - The cyber-attack mind map from the open day at BBS II Wolfsburg: pulses run along the branches, a DDoS flood converges, ransomware locks nodes one by one and a phishing hook bobs. Click a branch (or press Enter) to show its five sub-topics
@@ -37,8 +40,9 @@ The whole site is one `index.html` file. There is no framework, no bundler and n
 - The repository list turns like a drum as its rows scroll into view
 - Magnetic primary button
 - Scroll progress bar and sticky header with scroll-spy navigation
-- Animated career timeline: the line fills while you scroll and each node pulses when reached
+- Animated career timeline: each entry has its own fibre colour, the line fills while you scroll and each node pulses when reached
 - Count-up numbers for repositories and player peak
+- The copyright year in the footer updates itself
 
 **Interaction**
 - Spotlight hover on every row that follows the cursor
@@ -48,7 +52,7 @@ The whole site is one `index.html` file. There is no framework, no bundler and n
 - Copy-to-clipboard button for the Discord name with a text fallback
 
 **Care for users**
-- `prefers-reduced-motion` turns off all animation and shows content immediately
+- `prefers-reduced-motion` turns off all animation and shows content immediately; the 3D flight becomes one still picture per step
 - Semantic landmarks, labelled controls and visible keyboard focus
 - `localStorage` access is wrapped in `try/catch`, so the page works with blocked storage
 - All content stays visible when JavaScript is unavailable; scripts only add motion and interaction
@@ -86,19 +90,20 @@ Everything lives in `index.html`.
 
 | What | Where |
 | --- | --- |
-| Colours, easing and fonts | the `:root` block at the top of the `<style>` |
+| Colours, easing and fonts | the `:root` block at the top of the `<style>`; the fibre colours are in `FIBER` in the script and in the `--c` values of the `.key` lists |
 | Greeting and intro sentence | the two `.ln` lines in `h1.name` (split into letters by `splitName`) and `.say` (the sentence that lights up) |
+| FRITZ!Box monitoring | `article.lab` in `#projekte`: the texts are the `li` elements in `.lab-steps`, with one camera per step in `CAMS`; the services in the VM are in `STACK` |
 | Featured projects | the two `article.feature` blocks (platform and mind map) and the `article.row.item` after them in `#projekte` |
-| 3D models | `drawRack`, `drawPlatform` and `drawMind` in the script; `orbit()` handles drag, inertia, keys, hover and click |
+| 3D models | `heroModel`, `labModel`, `drawRack`, `drawPlatform` and `drawMind` in the script; `orbit()` handles drag, inertia, keys, hover and click |
 | GitHub repositories | the `a.repo` elements with their hand-written descriptions; set `data-kind="own"` or `data-kind="fork"` |
 | Career timeline | the `article.tl-item` elements in `#werdegang` |
-| Skills | the `li.sk` tiles in the three `.sk-grid` lists; each has an inline SVG icon (class `i-…`) whose parts are animated by the `.go .i-…` rules |
+| Skills | the `li.sk` tiles in the four `.sk-grid` lists; each has an inline SVG icon (class `i-…`) whose parts are animated by the `.go .i-…` rules |
 | Contact details | the `#kontakt` section |
 | English texts | the German text is the default content; each translated element has its English text in a `data-en` attribute. To add a text, write it in German and put the English version in `data-en` |
 
 When you add or remove a static repository row, update the numbers in the three `data-count` attributes of the filter tabs and in the GitHub fact. Repositories added by the live sync update these counts on their own.
 
-Custom properties drive the scroll and pointer effects: `--p` is set on `.hero` and `.say`, `--s` on each section title, `--r` on each repository row and `--h` on each letter of the greeting.
+Custom properties drive the scroll and pointer effects: `--p` is set on `.hero` and `.say`, `--f` on each timeline entry, `--s` on each section title, `--r` on each repository row and `--h` on each letter of the greeting.
 
 ## Deploy
 
@@ -115,7 +120,7 @@ Create a project from the repository, leave the build command empty and set the 
 
 ## Browser support
 
-Current versions of Chrome, Edge, Firefox and Safari. The page needs CSS custom properties, `clamp()`, variable fonts, `:focus-visible`, `IntersectionObserver` and Canvas 2D.
+Current versions of Chrome, Edge, Firefox and Safari. The page needs CSS custom properties, `clamp()`, container query units, variable fonts, `:focus-visible`, `IntersectionObserver` and Canvas 2D.
 
 ## Credits
 
